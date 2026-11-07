@@ -333,7 +333,12 @@ class FileAccessFlagTest(unittest.TestCase):
         examples = Path(__file__).resolve().parents[2] / "src/main/resources/examples"
         for line in manifest.read_text(encoding="utf-8").splitlines()[1:]:
             slug, name = line.split("\t")[:2]
-            flags = flags_of((examples / slug / f"{name}.java").read_text(encoding="utf-8"))
+            java_file = examples / slug / f"{name}.java"
+            data = java_file.read_bytes()
+            # A blocking flag is acceptable only through the tool's own pinned waiver
+            # (CONTRACT_WAIVERS: slug + name + path + sha256); any byte change brings it back.
+            flags = eo.apply_waiver(slug, name, str(java_file.relative_to(eo.ROOT)), data,
+                                    flags_of(data.decode("utf-8")))
             self.assertEqual(eo.blocking_flags(flags), [], f"{slug}/{name}")
 
 
