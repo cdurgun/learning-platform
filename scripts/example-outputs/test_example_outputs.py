@@ -1778,6 +1778,140 @@ class LegacyPromoteTest(Sandbox):
         self.assertTrue((eo.EXAMPLES / "loops/A.out").exists())
 
 
+class LocaleFormatMethodReferenceTest(unittest.TestCase):
+
+    def test_case_conversion_method_references_are_flagged(self):
+        for source in ["names.stream().map(String::toUpperCase).toList();",
+                       "Function<String, String> f = String::toLowerCase;",
+                       "opt.map(String :: toUpperCase);"]:
+            flags = flags_of(source)
+            self.assertIn("locale-format", flags, source)
+            self.assertFalse(eo.BLOCKING_FLAGS.intersection(flags), source)
+
+    def test_locale_independent_forms_are_not_flagged(self):
+        for source in ["s.toUpperCase(Locale.ROOT);", "s.toLowerCase(Locale.ROOT);",
+                       "chars.map(Character::toUpperCase);", "names.map(MyString::toUpperCase);",
+                       "names.map(String::toUpperCaseFirst);", "names.map(String::valueOf);"]:
+            self.assertNotIn("locale-format", flags_of(source), source)
+
+    def test_existing_locale_format_matches_are_unchanged(self):
+        for source in ['String.format("%d", n)', 'System.out.printf("%s%n", s);', '"%s".formatted(s)',
+                       "s.toUpperCase();", "s.toLowerCase();", 'String s = "x"; // or String.format']:
+            self.assertIn("locale-format", flags_of(source), source)
+        self.assertNotIn("locale-format", eo.BLOCKING_FLAGS)
+
+    def test_the_real_examples(self):
+        def flags(spec):
+            return eo.precheck(*spec.split("/"))["flags"]
+
+        self.assertNotIn("locale-format", flags("introduction-to-generics/TypeSafetyCompileTimeCheckExample"))
+        self.assertIn("locale-format", flags("introduction-to-generics/GenericBoxClassExample"))
+        for spec in ["collectors/ToListToSetExample", "optional/OptionalMapFlatMapExample",
+                     "terminal-operations/ToListToArrayExample"]:
+            self.assertIn("locale-format", flags(spec), spec)
+
+
+WAIVED_SOURCE = ('import java.util.HashMap;\nimport java.util.Map;\n\nclass W {\n'
+                 '    public static void main(String[] args) {\n'
+                 '        Map<String, Integer> m = new HashMap<>();\n        m.put("a", 1);\n'
+                 '        System.out.println(m.get("a"));\n    }\n}\n')
+
+
+class ContractWaiverTest(Sandbox):
+
+    def pin(self, slug="lesson", name="W", source=WAIVED_SOURCE, flag="hash-order", path=None, digest=None):
+        java = self.java(slug, name, source)
+        waiver = {"flag": flag, "path": path or str(java.relative_to(self.root)),
+                  "java_sha256": digest or sha(java.read_bytes()), "reason": "lookup-only map, reviewed"}
+        patcher = mock.patch.object(eo, "CONTRACT_WAIVERS", {(slug, name): waiver})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return java
+
+    def test_the_pinned_file_runs_with_the_flag_shown_as_waived(self):
+        self.pin()
+        flags = eo.precheck("lesson", "W")["flags"]
+        self.assertNotIn("hash-order", flags)
+        self.assertIn("hash-order" + eo.WAIVED_SUFFIX, flags)
+        self.assertNotIn("hash-order" + eo.WAIVED_SUFFIX, eo.BLOCKING_FLAGS)
+        self.assertRegex(eo.describe("lesson/W"), r"^WILL_RUN\s.*hash-order:waived")
+
+    def test_any_change_to_the_file_brings_the_block_back(self):
+        java = self.pin()
+        java.write_text(WAIVED_SOURCE + "// edited\n", encoding="utf-8")
+        self.assertEqual(eo.blocking_flags(eo.precheck("lesson", "W")["flags"]), ["hash-order"])
+        self.assertRegex(eo.describe("lesson/W"), r"^WILL_BE_BLOCKED \(hash-order\)")
+
+    def test_another_example_slug_or_path_is_not_waived(self):
+        self.pin(digest=sha(WAIVED_SOURCE.encode()))
+        self.java("other", "W", WAIVED_SOURCE)
+        self.java("lesson", "V", WAIVED_SOURCE.replace("class W", "class V"))
+        self.assertEqual(eo.blocking_flags(eo.precheck("other", "W")["flags"]), ["hash-order"])
+        self.assertEqual(eo.blocking_flags(eo.precheck("lesson", "V")["flags"]), ["hash-order"])
+        self.pin(path="src/main/resources/examples/lesson/Elsewhere.java")
+        self.assertEqual(eo.blocking_flags(eo.precheck("lesson", "W")["flags"]), ["hash-order"])
+
+    def test_only_the_named_flag_is_waived(self):
+        self.pin(source=WAIVED_SOURCE.replace('m.put("a", 1);', 'm.put("a", new Random().nextInt());'))
+        flags = eo.precheck("lesson", "W")["flags"]
+        self.assertEqual(eo.blocking_flags(flags), ["random"])
+        self.assertIn("hash-order" + eo.WAIVED_SUFFIX, flags)
+        self.pin(flag="random")
+        self.assertEqual(eo.blocking_flags(eo.precheck("lesson", "W")["flags"]), ["hash-order"])
+
+    def test_an_example_with_companions_is_never_waived(self):
+        java = self.pin()
+        data = java.read_bytes()
+        flags = eo.contract_flags(data.decode())
+        rel = str(java.relative_to(self.root))
+        self.assertEqual(eo.apply_waiver("lesson", "W", rel, data, flags, ["Helper.java"]), flags)
+        self.assertIn("hash-order" + eo.WAIVED_SUFFIX, eo.apply_waiver("lesson", "W", rel, data, flags))
+
+    def test_the_reason_reaches_the_review_note_and_report(self):
+        self.pin()
+        record = self.generated("lesson", "W", b"1\n")
+        record["flags"] = eo.precheck("lesson", "W")["flags"]
+        results = eo.save_results([record])
+        eo.write_review_sheet(results)
+        eo.write_report(results, "test")
+        row = eo.read_review_sheet_unchecked(eo.OUT_ROOT / "review.tsv")[0]
+        self.assertEqual(row["decision"], "")
+        self.assertIn("NOTE hash-order:waived", row["note"])
+        self.assertIn("lookup-only map, reviewed", row["note"])
+        self.assertIn("lookup-only map, reviewed", (eo.OUT_ROOT / "report.md").read_text(encoding="utf-8"))
+
+    def test_selftest_passes_for_the_pinned_file_and_fails_for_a_stale_pin(self):
+        self.pin()
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(eo.waiver_selftest(), 0)
+        self.assertEqual(out.getvalue().count("PASS"), 2, out.getvalue())
+        self.pin(digest="0" * 64)
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(eo.waiver_selftest(), 1)
+        self.assertIn("FAIL waiver lesson/W: pinned sha256 lifts", out.getvalue())
+        self.assertIn("PASS waiver lesson/W: changed bytes bring hash-order BLOCK back", out.getvalue())
+
+
+class RealContractWaiverTest(unittest.TestCase):
+
+    def test_only_collection_type_safety_is_waived_and_only_for_hash_order(self):
+        self.assertEqual(set(eo.CONTRACT_WAIVERS), {("generics-with-collections", "CollectionTypeSafetyExample")})
+        self.assertEqual(eo.CONTRACT_WAIVERS[("generics-with-collections", "CollectionTypeSafetyExample")]["flag"],
+                         "hash-order")
+
+    def test_the_real_examples(self):
+        self.assertRegex(eo.describe("generics-with-collections/CollectionTypeSafetyExample"),
+                         r"^WILL_RUN\s.*hash-order:waived")
+        for name in ["DiamondOperatorInferenceExample", "GenericCollectionApisExample",
+                     "PracticalWordFrequencyExample"]:
+            self.assertRegex(eo.describe(f"generics-with-collections/{name}"),
+                             r"^WILL_BE_BLOCKED \(hash-order\)", name)
+
+    def test_the_real_waiver_selftest_passes(self):
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(eo.waiver_selftest(), 0, out.getvalue())
+
+
 class StagingLocationTest(unittest.TestCase):
     """Staged, not yet promoted outputs must survive `mvn clean` and never be committed."""
 

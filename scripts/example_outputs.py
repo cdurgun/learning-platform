@@ -196,7 +196,10 @@ CONTRACT_FLAGS = [
     # Informational: the lesson may print what happens when a fail-fast iterator notices a
     # modification. The API only promises that on a best-effort basis.
     ("fail-fast", r"ConcurrentModificationException"),
-    ("locale-format", r"String\.format|\.printf\(|\.formatted\(|toUpperCase\(\)|toLowerCase\(\)"),
+    # Default-locale text: formatting and case conversion without a Locale argument, called
+    # directly or as a String::toUpperCase / String::toLowerCase method reference.
+    ("locale-format", r"String\.format|\.printf\(|\.formatted\(|toUpperCase\(\)|toLowerCase\(\)"
+                      r"|\bString\s*::\s*to(Upper|Lower)Case\b"),
     ("floating-point-text", r"\bdouble\b|\bfloat\b|Double|average\(\)"),
     # Also set by array_identity_text(): an array printed as text.
     ("identity-text", r"hashCode\(\)|Object\.toString"),
@@ -336,6 +339,76 @@ RISK_NOTES.update({
                              f"check the output and the lesson text do not depend on it."
     for flag in sorted(BLOCKING_FLAGS)
 })
+
+
+# Per-example waivers of ONE blocking flag, for a static false positive a reviewer has read
+# and documented (the regex flags cannot tell a lookup-only HashMap from an iterated one). A
+# waiver is pinned to the lesson slug, the example's repo-relative path and the SHA-256 of its
+# exact bytes, and never applies to an example compiled with companions: any edit to the file
+# brings the block back until the waiver is reviewed and re-pinned. It only removes the named
+# flag; every other blocking flag still blocks. The waived flag stays visible as
+# "<flag>:waived" and the reason goes into report.md and the review.tsv note.
+WAIVED_SUFFIX = ":waived"
+CONTRACT_WAIVERS = {
+    ("generics-with-collections", "CollectionTypeSafetyExample"): {
+        "flag": "hash-order",
+        "path": "src/main/resources/examples/generics-with-collections/CollectionTypeSafetyExample.java",
+        "java_sha256": "749a52d17f2959fdc54115cd83dd1d3c3006a797030c8e86a55d8948df227f66",
+        "reason": "the HashMap is only written with put() and read with get(\"Alice\"); it is never "
+                  "iterated, printed or passed on, so no line depends on hash order "
+                  "(user decision 2026-11-06).",
+    },
+}
+
+
+def apply_waiver(slug: str, name: str, rel_path: str, data: bytes, flags: list, companions=()) -> list:
+    """flags with the example's waived flag renamed to <flag>:waived -- only when slug, name,
+    path and SHA-256 all match the pinned waiver and the example has no companions."""
+    waiver = CONTRACT_WAIVERS.get((slug, name))
+    if (not waiver or companions or rel_path != waiver["path"]
+            or hashlib.sha256(data).hexdigest() != waiver["java_sha256"] or waiver["flag"] not in flags):
+        return flags
+    return [f + WAIVED_SUFFIX if f == waiver["flag"] else f for f in flags]
+
+
+def risk_notes(record: dict) -> list:
+    """The RISK/NOTE lines for a record's flags, a waived flag with its documented reason."""
+    notes = [RISK_NOTES[f] for f in record.get("flags", []) if f in RISK_NOTES]
+    for f in record.get("flags", []):
+        if f.endswith(WAIVED_SUFFIX):
+            waiver = CONTRACT_WAIVERS.get((record.get("slug"), record.get("name")), {})
+            notes.append(f"NOTE {f}: blocking flag waived for this exact file (path + sha256 pinned in "
+                         f"CONTRACT_WAIVERS): {waiver.get('reason', 'no reason recorded')}")
+    return notes
+
+
+def waiver_selftest() -> int:
+    """Each waiver must lift its flag for the pinned file and stop lifting it the moment the
+    bytes change. Static, no Docker. Returns the number of failures."""
+    failures = 0
+    for (slug, name), waiver in CONTRACT_WAIVERS.items():
+        java_file = ROOT / waiver["path"]
+        label = f"waiver {slug}/{name}"
+        if java_file != EXAMPLES / slug / f"{name}.java" or not java_file.is_file():
+            print(f"FAIL {label}: path does not name this example's source")
+            failures += 1
+            continue
+        data = java_file.read_bytes()
+        flags = contract_flags(data.decode("utf-8"))
+        if waiver["flag"] not in flags:
+            print(f"FAIL {label}: {waiver['flag']} no longer raised -- remove the waiver")
+            failures += 1
+            continue
+        pinned = apply_waiver(slug, name, waiver["path"], data, flags)
+        ok = waiver["flag"] not in pinned and waiver["flag"] + WAIVED_SUFFIX in pinned
+        failures += not ok
+        print(f"{'PASS' if ok else 'FAIL'} {label}: pinned sha256 lifts {waiver['flag']} "
+              f"(blocking now: {', '.join(blocking_flags(pinned)) or 'none'})")
+        changed = apply_waiver(slug, name, waiver["path"], data + b"\n", flags)
+        ok = blocking_flags(changed) == blocking_flags(flags) and waiver["flag"] in changed
+        failures += not ok
+        print(f"{'PASS' if ok else 'FAIL'} {label}: changed bytes bring {waiver['flag']} BLOCK back")
+    return failures
 
 
 def blocking_flags(flags: list) -> list:
@@ -1351,6 +1424,8 @@ def precheck(slug: str, name: str) -> dict:
                 + [f for text in companion_sources for f in contract_flags(text, context)]))
             if any(NON_JDK_IMPORT.search(text) for text in companion_sources):
                 result["status"] = "NON_JDK"
+    result["flags"] = apply_waiver(slug, name, str(java_file.relative_to(ROOT)), java_file.read_bytes(),
+                                   result["flags"], result.get("companions", ()))
     return result
 
 
@@ -1634,9 +1709,8 @@ def write_report(records: list, jdk_version: str):
             lines += [f"Companion: `{c}` (sha256 `{digest}`)" for c, digest in r.get("companions", {}).items()]
             if r.get("flags"):
                 lines.append("Review flags: " + flag_text(r["flags"]))
-            for flag in r.get("flags", []):
-                if flag in RISK_NOTES:
-                    lines.append(f"**{RISK_NOTES[flag]}**")
+            for note in risk_notes(r):
+                lines.append(f"**{note}**")
             lines += [f"Runs: {len(r['runs'])}/{len(VARIANTS)} variants printed identical bytes; staged "
                       f"`{r['out']}` (sha256 `{r['out_sha256']}`, bytes equal raw stdout: "
                       f"{r['out_matches_raw_stdout']})", "", opening, source.rstrip("\n"), closing, "",
@@ -1788,7 +1862,7 @@ def write_review_sheet(records: list):
     lines = [REVIEW_HEADER]
     for r in records:
         if r.get("status") == "GENERATED":
-            notes = [RISK_NOTES[f] for f in r.get("flags", []) if f in RISK_NOTES]
+            notes = risk_notes(r)
             if r.get("companions"):
                 notes.append("compiled with: " + ", ".join(r["companions"]))
             risk = " ".join(notes)
@@ -2036,7 +2110,7 @@ def cmd_selftest():
         "ThreadLimitProbe": "threads: limited",
         "StdinProbe": "stdin: empty",
     }
-    failures = 0
+    failures = waiver_selftest()
     try:
         for probe, expected in expectations.items():
             compiled = compile_example(SELFTEST_SOURCES / f"{probe}.java", WORK / f"selftest__{probe}")

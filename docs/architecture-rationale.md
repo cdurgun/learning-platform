@@ -129,6 +129,16 @@ unspecified and is subject to change"); toplayıcıların `toUnmodifiableSet`/`t
 `TreeMap`/`TreeSet`, `EnumMap`/`EnumSet`, `ConcurrentSkipListMap`, `List.copyOf`, `toUnmodifiableList`. Ad yalnızca yorumda ya da string'te geçiyorsa bayrak engelleyici
 değil, bilgilendirici `hash-order:text-only` olur (tüm engelleyici desenler yorum ve string'ler boşaltılmış kod üzerinde çalışır).
 
+**Örneğe sabitlenmiş istisna (`CONTRACT_WAIVERS`, 2026-11-06).** Engelleyici desenler düzenli ifadedir; yalnızca `put`/`get` yapılan bir
+`HashMap` ile dolaşılan/yazdırılan birini ayıramaz. Genel bir "yalnızca arama" algılayıcısı BİLİNÇLİ OLARAK yazılmadı: örtük `toString`
+(`"..." + map`), başka metoda aktarma, takma ad, `keySet()`/`values()`/`stream()` gibi yollar düzenli ifadeyle izlenemez ve `String`/`Integer`
+anahtarlarda sıra her varyantta aynı çıktığı için varyant koşuları yanlış PASS'ı yakalamaz. Bunun yerine insan incelemesinden geçmiş TEK bir
+örnek için TEK bir bayrak kaldırılabilir: istisna lesson slug + örnek adı + repo-göreli yol + dosyanın SHA-256'sına bağlıdır, companion'la
+derlenen örneğe hiç uygulanmaz ve dosyanın tek bir baytı değişirse blok geri gelir. Kaldırılan bayrak `<bayrak>:waived` olarak görünür,
+gerekçe `report.md`'ye ve `review.tsv` notuna yazılır; diğer engelleyici bayraklar engellemeye devam eder. `selftest` her istisna için
+"sabit hash bloğu kaldırıyor" ve "değişen bayt bloğu geri getiriyor" kontrollerini çalıştırır. Şu an tek istisna:
+`generics-with-collections/CollectionTypeSafetyExample` (`hash-order`). Testler: `ContractWaiverTest`, `RealContractWaiverTest`.
+
 **Dosya örnekleri.** Serbest: kendi oluşturduğu dosyaları *göreli adla*, her çalıştırmada temiz/boş/yazılabilir çalışma dizininde (sandbox `/tmp`;
 sınıflar dışarıda, salt okunur) okuyup yazan örnek; panel o dizindeki **ilk** çalıştırmayı gösterir, önceden var olan dosya varsayılmaz. Engelli:
 
@@ -160,6 +170,7 @@ sınıflar dışarıda, salt okunur) okuyup yazan örnek; panel o dizindeki **il
 
 **Bilgilendirici bayraklar** panelden dışlamaz, yalnızca insan incelemesine not düşer (`BLOCKING_FLAGS`'te YOKTURLAR): `fail-fast` (`ConcurrentModificationException`), `locale-format`, `floating-point-text`, `stream-side-effects`, `local-file`, `deletes-files`, `line-separator`, `scanner-locale-set`, `main-args`, `exception-message`, `exception-text`, `record-text`, `stream-foreach-order`, `stderr`. Stderr'e yazan koşu hiç panele alınmaz (yalnızca stdout gösterilir). Engelleyici bayrağın yalnızca yorum/string'de geçmesi de bilgilendirici `<bayrak>:text-only` olur.
 
+- **`locale-format`.** `String.format`/`printf`/`formatted` ve `Locale` almayan `toUpperCase()`/`toLowerCase()`, `String::toUpperCase`/`String::toLowerCase` method reference'ı dahil (2026-11-06). Asıl koruma dinamiktir: `locale-tr` varyantında çıktı değişirse örnek `NONDETERMINISTIC` olur. **Karar (2026-11-06):** dil bağımsız örnekler varsayılan locale'e bağlı çıktı üretmez; Türkçe'de farklı çıkan bir çağrı (`"Alice".toUpperCase()` → `ALİCE`) kaynakta `Locale.ROOT` ile düzeltilir. Girdisi `i`/`I` içermeyen çağrı (`"hello"`) değiştirilmez.
 - **`record-text`.** `toString()`'i kendisi tanımlamayan bir `record`'un metne çevrilip yazdırılması (değişken, koleksiyon/dizi elemanı, ya da yalnızca bu record'lardan oluşan arayüz üzerinden; companion'daki record da bilinir). `Record.toString` Javadoc'u biçimi "unspecified and subject to change" diye bırakır. **İnceleme kararı (2026-11-01):** yazdırılan satırlar bu metni göstermiyorsa onaylanır, aksi halde reddedilir (`RISK_NOTES`). Kendi `toString()`'i olan record ve record bileşenlerinin okunması işaretlenmez.
 - **`stream-foreach-order`.** Sıralı bir stream üzerinde `Stream.forEach`. Javadoc: "explicitly nondeterministic"; yalnızca `forEachOrdered` karşılaşma sırasını vaat eder (HotSpot pratikte korur, ama sözleşme değil). Dersin yazdırılan sırayı garanti gibi sunmadığı durumda onaylanır. İşaretlenmeyenler: `forEachOrdered`, `Iterable.forEach`/`Map.forEach` (`List`, `Deque`, `TreeMap`...; sırasız kaynaklar zaten `hash-order`/`priority-queue-order` ile engelli) ve paralel pipeline (zaten `parallel` ile engelli).
 
@@ -184,7 +195,7 @@ iki dilin `updated_at`'ini ilerletir (bkz. §1, kural 1).
 değiştirmiyorsa `Dog@1b6d3586` gibi metin her koşuda aynı çıkıp panele girerdi. Seçenek JVM tarafından reddedilirse ya da sessizce yok sayılırsa sonuç PASS değil FAIL'dir
 (`IdentityHashSelftestTest`).
 
-**Kaynaklar:** `scripts/example_outputs.py` (`CONTRACT_FLAGS`, `BLOCKING_FLAGS`, `CODE_INFO_FLAGS`, `RISK_NOTES`, `selftest`) ve testleri `scripts/example-outputs/test_example_outputs.py` (bayrak testleri, `IdentityHashSelftestTest`); `scripts/example-outputs/selftest/`; `ExampleOutputManifestTest`; `StagingLocationTest`; `docs/phase-log.md` Faz 177-181, 189-193.
+**Kaynaklar:** `scripts/example_outputs.py` (`CONTRACT_FLAGS`, `BLOCKING_FLAGS`, `CODE_INFO_FLAGS`, `RISK_NOTES`, `CONTRACT_WAIVERS`, `selftest`) ve testleri `scripts/example-outputs/test_example_outputs.py` (bayrak testleri, `IdentityHashSelftestTest`); `scripts/example-outputs/selftest/`; `ExampleOutputManifestTest`; `StagingLocationTest`; `docs/phase-log.md` Faz 177-181, 189-193.
 
 ## 4. Internal API ve `X-Api-Key` fail-closed
 
