@@ -1,0 +1,8 @@
+NumberFormatException -> is a NumberFormatException
+  instanceof Exception: true
+IllegalArgumentException -> is an IllegalArgumentException, but not a NumberFormatException
+  instanceof Exception: true
+ArithmeticException -> is some other RuntimeException
+  instanceof Exception: true
+Exception -> is not a RuntimeException at all
+  instanceof Exception: true

@@ -1,0 +1,21 @@
+Hierarchy for NumberFormatException:
+  java.lang.NumberFormatException
+  java.lang.IllegalArgumentException
+  java.lang.RuntimeException
+  java.lang.Exception
+  java.lang.Throwable
+  java.lang.Object
+
+Hierarchy for ArithmeticException:
+  java.lang.ArithmeticException
+  java.lang.RuntimeException
+  java.lang.Exception
+  java.lang.Throwable
+  java.lang.Object
+
+Hierarchy for StackOverflowError:
+  java.lang.StackOverflowError
+  java.lang.VirtualMachineError
+  java.lang.Error
+  java.lang.Throwable
+  java.lang.Object

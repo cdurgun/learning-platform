@@ -1,0 +1,2 @@
+bad (exception as control flow): 23
+good (ordinary control flow):    23

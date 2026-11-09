@@ -1,0 +1,3 @@
+Caught NumberFormatException via catch (RuntimeException e)
+Caught ArrayIndexOutOfBoundsException via catch (RuntimeException e)
+Caught ArithmeticException via catch (RuntimeException e)
