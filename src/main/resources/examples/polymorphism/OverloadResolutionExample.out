@@ -1,0 +1,4 @@
+process(int): 5
+process(long): 5
+process(Integer): 5
+process(int...): 3 values
