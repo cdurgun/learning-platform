@@ -98,7 +98,15 @@ class ExceptionsExpectedOutputUpdatedAtMigrationTest {
 
     @Test
     void theSixTargetTranslationsCarryTheNewDate() {
-        assertThat(allDates()).filteredOn(targeted()).containsExactlyInAnyOrderElementsOf(expectedTargetRows());
+        // exception-handling-best-practices sonradan custom-exceptions/V1165 ile 2026-11-10'a ilerletildi;
+        // diğer beş satır V1163'ün tarihinde kalır. Bu geçerli durumu bu test doğrular; V1163 SQL'ini
+        // yeniden çalıştıran diğer testler TARGET_DATE'i kullanmaya devam eder.
+        List<String> expected = expectedTargetRows().stream()
+                .map(row -> row.startsWith("exception-handling-best-practices|")
+                        ? row.substring(0, row.lastIndexOf('|') + 1) + "2026-11-10"
+                        : row)
+                .toList();
+        assertThat(allDates()).filteredOn(targeted()).containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test

@@ -1,0 +1,2 @@
+payment failed (CardDeclinedException): card was declined by the issuer
+payment failed (PaymentGatewayTimeoutException): gateway did not respond in time
