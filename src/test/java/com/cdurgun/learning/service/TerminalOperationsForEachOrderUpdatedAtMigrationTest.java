@@ -61,9 +61,11 @@ class TerminalOperationsForEachOrderUpdatedAtMigrationTest {
 
     @Test
     void theTwoTargetTranslationsCarryTheNewDate() {
+        // terminal-operations daha sonra V1164'le (Stream / Functional "Beklenen Çıktı" panelleri)
+        // yeniden ilerledi; TARGET_DATE V1159'un kendi hedef tarihi olarak diğer testlerde kalır.
         assertThat(allDates()).filteredOn(targeted())
-                .containsExactly("terminal-operations|en|" + PUBLISHED_AT + "|" + TARGET_DATE,
-                        "terminal-operations|tr|" + PUBLISHED_AT + "|" + TARGET_DATE);
+                .containsExactly("terminal-operations|en|" + PUBLISHED_AT + "|2026-11-10",
+                        "terminal-operations|tr|" + PUBLISHED_AT + "|2026-11-10");
     }
 
     @Test

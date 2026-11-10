@@ -1,0 +1,7 @@
+true
+false
+hello
+caught: of(null) is not allowed
+false
+true
+caught: get() on empty Optional

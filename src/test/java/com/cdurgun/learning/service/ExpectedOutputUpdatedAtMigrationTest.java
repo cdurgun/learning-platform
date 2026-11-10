@@ -57,10 +57,12 @@ class ExpectedOutputUpdatedAtMigrationTest {
     @Test
     void theSixTargetTranslationsCarryTheNewDate() {
         // collectors daha sonra V1140'la (Collectors.toList() düzeltmesi), primitive-parallel-streams
-        // V1158'le (IntStreamCreationExample -> forEachOrdered) yeniden ilerledi.
+        // V1158'le (IntStreamCreationExample -> forEachOrdered) yeniden ilerledi,
+        // built-in-functional-interfaces ise V1164'le (Stream / Functional panelleri).
+        // TARGET_DATE V1139'un kendi hedef tarihi olarak diğer testte kalır.
         assertThat(allDates()).filteredOn(targeted()).containsExactly(
-                "built-in-functional-interfaces|en|2026-08-17|" + TARGET_DATE,
-                "built-in-functional-interfaces|tr|2026-08-17|" + TARGET_DATE,
+                "built-in-functional-interfaces|en|2026-08-17|2026-11-10",
+                "built-in-functional-interfaces|tr|2026-08-17|2026-11-10",
                 "collectors|en|2026-08-17|2026-10-19",
                 "collectors|tr|2026-08-17|2026-10-19",
                 "primitive-parallel-streams|en|2026-08-17|2026-11-05",
