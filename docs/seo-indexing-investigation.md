@@ -120,6 +120,39 @@ Değerler grafik çubuklarının piksel yüksekliğinden hesaplandı; ±3 sayfa 
 | 24 Eki – 6 Kas | 197–200 | 55 |
 | 7–9 Kas | 188 | 65 |
 
+### 17 Kasım 2026 ölçümü (GSC, takip)
+
+Kaynak: Page indexing raporu ve "Crawled – currently not indexed" doğrulama ekranının export'u (`learnforgex.com-Coverage-Validation-2026-11-17.xlsx`, 80 URL). Raporun "son güncelleme" tarihi ekran görüntüsünde görünmüyordu; GSC raporları birkaç gün gecikmelidir. Hiçbir kod ya da ayar değiştirilmedi.
+
+| Durum | 6 Kas | 9 Kas | 17 Kas |
+|---|---|---|---|
+| Indexed | 200 | 188 | **173** |
+| Not indexed (toplam) | 213 | 225 | **240** |
+| Crawled – currently not indexed | 55 | 65 | **80** |
+| Discovered – currently not indexed | 91 | 91 | 91 |
+| Excluded by 'noindex' tag | 36 | 38 | 38 |
+| Not found (404) | 26 | 26 | 26 |
+| Page with redirect | 5 | 5 | 5 |
+
+Artışın tamamı "Crawled – currently not indexed" kategorisindedir; diğer kategoriler 9 Kasım'dan beri sabit, yani yeni bir teknik hata türü ortaya çıkmadı. 9 Ekim'deki yaklaşık 265 indexli sayfaya göre toplam kayıp yaklaşık 92 sayfadır. Doğrulama hâlâ "Failed" (başlangıç 12 Ekim, başarısızlık 13 Ekim); kaynak "Google systems" olduğundan bu, düzeltilecek bir site hatası değil, Google'ın kendi kararıdır ve GSC bu kategoride neden vermez.
+
+Export'un içeriği (URL'den dil çıkarılarak sayıldı):
+
+| | 6 Kas | 17 Kas |
+|---|---|---|
+| Ders sayfası | 53 (32 EN, 21 TR) | **77 (48 EN, 29 TR)** |
+| Anasayfa | `/tr` | `/tr` ve **`/en`** |
+| PDF | 1 | 1 |
+
+- Doğrulama sekmeleri: Failed 67, Pending 13. Pending'in 13 URL'inin son taraması 1 Eylül – 9 Ekim arasındadır; Google bunları kararından sonra yeniden taramamıştır. `/tr` son taramasını hâlâ 12 Eylül'de görüyor.
+- **`/en` anasayfası yeni düşenler arasındadır** (6 Kasım'da indexliydi; son tarama 13 Kasım). Teyit için URL Inspection ile user-declared ve Google-selected canonical karşılaştırılmadı, bu hâlâ yapılacak.
+- "Lost Indexed Pages Investigation" bölümündeki 12 sayfanın hiçbiri geri dönmedi; hepsi listede.
+- "Deferred Improvements" bölümündeki 10 deneme adayının tamamı listededir.
+- Aynı slug'ın EN ve TR'si birlikte düşenler: `introduction-to-exceptions`, `spring-ioc-container`, `abstract-class`, `reflection`, `dependency-injection`, `interface`, `spring-mvc-fundamentals`, `primitive-parallel-streams`, `component-scanning`.
+- Konu dağılımı geniştir (temel Java, Spring, Docker, Git, AI, React); tek bir kategoriye yoğunlaşma yoktur.
+
+Sınır: Export yalnızca URL, tarama tarihi ve durum içerir; düşüşün nedeni bu veriden çıkarılamaz. Dil dağılımı her dildeki toplam ders sayısına oranlanmadı, bu yüzden "bir dil diğerinden daha çok düşüyor" sonucu çıkarılmamalıdır.
+
 ### Crawl stats (GSC, yaklaşık 5 Ekim – 9 Kasım 2026)
 
 | Ölçü | Değer |
