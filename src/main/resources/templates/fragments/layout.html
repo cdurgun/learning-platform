@@ -163,8 +163,10 @@
 
 <!--/* Sayfa altı. Çerez onayı banner'ı da burada: footer'ı kullanan her şablon onu
      otomatik alır. Banner ve "Çerez ayarları" linki yalnızca `consentEnabled` true iken
-     render edilir (bkz. GlobalModelAttributes#consentEnabled) -- analitik eklenene kadar
-     kapalıdır, yani sayfada ne banner ne de consent.js bulunur. */-->
+     render edilir (bkz. GlobalModelAttributes#consentEnabled). `ga4MeasurementId` yalnızca
+     geçerli bir GA4_MEASUREMENT_ID verildiğinde (ve admin dışı sayfalarda) `data-ga4-id`
+     niteliğine yazılır; Google Analytics script'i HTML'e gömülmez, yalnızca ziyaretçi
+     açıkça onay verdiğinde `consent.js` tarafından dinamik yüklenir. */-->
 <th:block th:fragment="footer" th:with="footerLang=${language != null ? language.code : 'en'}">
 <footer class="border-top mt-5 py-3 text-center text-muted small">
     <nav class="mb-1">
@@ -181,7 +183,8 @@
 
 <th:block th:if="${consentEnabled}">
     <div id="cookie-consent" class="cookie-consent" role="region" tabindex="-1" data-nosnippet hidden
-         th:aria-label="#{consent.title}">
+         th:aria-label="#{consent.title}"
+         th:attr="data-ga4-id=${ga4MeasurementId}">
         <p class="cookie-consent-title" th:text="#{consent.title}">Cookies</p>
         <p class="cookie-consent-text">
             <span th:text="#{consent.description}">Description</span>
