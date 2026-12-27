@@ -8,11 +8,16 @@
     // Onayın kapsamı değişirse (örn. yeni bir çerez kategorisi) artırılır: eski kayıt
     // geçersiz sayılır ve tercih yeniden sorulur.
     var CONSENT_VERSION = 1;
+    var GA4_ID_PATTERN = /^G-[A-Za-z0-9]+$/;
 
     var banner = document.getElementById('cookie-consent');
     if (!banner) {
         return;
     }
+
+    var ga4Id = (banner.getAttribute('data-ga4-id') || '').trim();
+    var hasValidGa4 = GA4_ID_PATTERN.test(ga4Id);
+    var analyticsLoaded = false;
 
     var settings = banner.querySelector('[data-consent-settings]');
     var analyticsToggle = banner.querySelector('[data-consent-analytics]');
@@ -42,14 +47,68 @@
         return state;
     }
 
-    // Analitik için genişleme noktası. Şu an hiçbir analitik hizmeti yok, bu yüzden boş:
-    // onay verilse bile hiçbir script yüklenmez, hiçbir çerez yazılmaz.
+    function ensureGtag() {
+        window.dataLayer = window.dataLayer || [];
+        if (typeof window.gtag !== 'function') {
+            window.gtag = function () {
+                window.dataLayer.push(arguments);
+            };
+        }
+    }
+
+    // Strict Consent Mode v2: ziyaretçi açıkça "Kabul Et" demedikçe gtag.js hiç yüklenmez,
+    // Google'a istek gitmez ve analitik çerezi oluşturulmaz. Reklam depolaması her zaman
+    // kapalı tutulur (AdSense ayrı ve sertifikalı bir CMP ile yönetilecektir).
     function enableAnalytics() {
+        if (!hasValidGa4) {
+            return;
+        }
+        window['ga-disable-' + ga4Id] = false;
+        ensureGtag();
+
+        if (!analyticsLoaded) {
+            window.gtag('consent', 'default', {
+                analytics_storage: 'granted',
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied'
+            });
+            window.gtag('js', new Date());
+            window.gtag('config', ga4Id);
+
+            var script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4Id);
+            document.head.appendChild(script);
+            analyticsLoaded = true;
+        } else {
+            window.gtag('consent', 'update', {
+                analytics_storage: 'granted'
+            });
+            window.gtag('config', ga4Id);
+        }
+    }
+
+    function disableAnalytics() {
+        if (!hasValidGa4) {
+            return;
+        }
+        window['ga-disable-' + ga4Id] = true;
+        if (analyticsLoaded && typeof window.gtag === 'function') {
+            window.gtag('consent', 'update', {
+                analytics_storage: 'denied'
+            });
+        }
     }
 
     function applyConsent(state) {
-        if (state && state.choice === 'accepted') {
+        if (!state) {
+            return;
+        }
+        if (state.choice === 'accepted') {
             enableAnalytics();
+        } else if (state.choice === 'rejected') {
+            disableAnalytics();
         }
     }
 

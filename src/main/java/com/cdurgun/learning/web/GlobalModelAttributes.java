@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Tüm {@code @Controller}'lara ortak model attribute'ları enjekte eder:
@@ -41,30 +42,65 @@ import java.util.List;
 @ControllerAdvice
 public class GlobalModelAttributes {
 
+    private static final Pattern GA4_MEASUREMENT_ID_PATTERN = Pattern.compile("^G-[A-Za-z0-9]+$");
+
     private final String baseUrl;
     private final UserRepository userRepository;
     private final QuizNavigationService quizNavigationService;
     private final boolean consentEnabled;
+    private final String ga4MeasurementId;
 
     public GlobalModelAttributes(@Value("${app.base-url}") String baseUrl, UserRepository userRepository,
                                   QuizNavigationService quizNavigationService,
-                                  @Value("${app.analytics.consent-enabled:false}") boolean consentEnabled) {
+                                  @Value("${app.analytics.consent-enabled:false}") boolean consentEnabled,
+                                  @Value("${app.analytics.ga4-measurement-id:}") String ga4MeasurementId) {
         this.baseUrl = baseUrl;
         this.userRepository = userRepository;
         this.quizNavigationService = quizNavigationService;
         this.consentEnabled = consentEnabled;
+        this.ga4MeasurementId = normalizeGa4MeasurementId(ga4MeasurementId);
     }
 
     /**
      * Çerez onayı banner'ının ve footer'daki "Çerez ayarları" linkinin render edilip
      * edilmeyeceği (bkz. {@code fragments/layout.html :: footer}). Varsayılan
-     * {@code false} ve hiçbir yapılandırma dosyasında açılmıyor: sitede henüz analitik
-     * yok, olmayan bir şey için onay sorulmaz. Analitik eklendiği aşamada
-     * {@code app.analytics.consent-enabled} ile birlikte açılacak.
+     * {@code false}: yalnızca {@code ANALYTICS_CONSENT_ENABLED=true} ile açılır.
      */
     @ModelAttribute("consentEnabled")
     public boolean consentEnabled() {
         return consentEnabled;
+    }
+
+    /**
+     * GA4 Measurement ID'si ({@code G-...}). Fail-closed: yalnızca çerez onayı açıksa,
+     * geçerli biçimde yapılandırılmışsa ve istek bir admin rotası değilse enjekte edilir.
+     * Değer yalnızca onay banner'ının {@code data-ga4-id} niteliğine yazılır; tarayıcı
+     * ziyaretçi "Kabul Et" demeden Google'a hiçbir istek göndermez ({@code static/js/consent.js}).
+     */
+    @ModelAttribute("ga4MeasurementId")
+    public String ga4MeasurementId(HttpServletRequest request) {
+        if (!consentEnabled || ga4MeasurementId == null) {
+            return null;
+        }
+        if (request != null && isAdminPath(request.getRequestURI())) {
+            return null;
+        }
+        return ga4MeasurementId;
+    }
+
+    static String normalizeGa4MeasurementId(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        return GA4_MEASUREMENT_ID_PATTERN.matcher(trimmed).matches() ? trimmed : null;
+    }
+
+    private static boolean isAdminPath(String requestUri) {
+        if (requestUri == null) {
+            return false;
+        }
+        return requestUri.matches("^/(?:en|tr)/admin(?:/.*)?$");
     }
 
     @ModelAttribute("baseUrl")
