@@ -645,3 +645,78 @@ footer .social-instagram:focus-visible {
 .ai-tutor-offcanvas .min-w-0 {
     min-width: 0;
 }
+
+/* Lite YouTube video facade (topic.html): 16:9 sabit oran (CLS = 0), tıklamadan iframe yok. */
+.lesson-video {
+    max-width: 100%;
+}
+
+.yt-facade {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #111;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid var(--bs-border-color);
+}
+
+.yt-facade-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.yt-facade-thumb {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.yt-facade-trigger:hover .yt-facade-thumb,
+.yt-facade-trigger:focus-visible .yt-facade-thumb {
+    transform: scale(1.02);
+    filter: brightness(0.88);
+}
+
+.yt-facade-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: rgba(33, 33, 33, 0.85);
+    color: #fff;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.yt-facade-trigger:hover .yt-facade-play,
+.yt-facade-trigger:focus-visible .yt-facade-play {
+    background-color: #ff0000;
+    transform: translate(-50%, -50%) scale(1.06);
+}
+
+.yt-facade-trigger:focus-visible {
+    outline: 3px solid var(--bs-primary);
+    outline-offset: -3px;
+}
+
+.yt-facade-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}

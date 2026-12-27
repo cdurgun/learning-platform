@@ -121,6 +121,30 @@
           ]
         }
         </script>
+        <!--/* VideoObject JSON-LD: yalnızca gerçek video ID ve gerçek YouTube yayın tarihi
+             birlikte doluysa üretilir (uploadDate olmadan GSC yapılandırılmış veri uyarısı
+             verir; topic_translation.published_at asla kullanılmaz). */-->
+        <script th:if="${youtubeVideoId != null and youtubeUploadDate != null}"
+                type="application/ld+json" th:inline="javascript">
+        {
+          "@context": "https://schema.org",
+          "@type": "VideoObject",
+          "name": /*[[${translation.seoTitle ?: translation.title}]]*/ "Konu",
+          "description": /*[[${translation.seoDescription ?: translation.summary}]]*/ "Özet",
+          "thumbnailUrl": [
+            /*[[${'https://i.ytimg.com/vi/' + youtubeVideoId + '/hqdefault.jpg'}]]*/ "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+          ],
+          "uploadDate": /*[[${#temporals.format(youtubeUploadDate, 'yyyy-MM-dd')}]]*/ "2026-01-01",
+          "contentUrl": /*[[${'https://www.youtube.com/watch?v=' + youtubeVideoId}]]*/ "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          "embedUrl": /*[[${'https://www.youtube-nocookie.com/embed/' + youtubeVideoId}]]*/ "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+          "inLanguage": /*[[${language.code}]]*/ "en",
+          "publisher": {
+            "@type": "Organization",
+            "name": "LearnForgeX",
+            "url": /*[[${baseUrl}]]*/ "https://www.learnforgex.com"
+          }
+        }
+        </script>
     </th:block>
 
     <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg(v=2)}"/>
@@ -228,6 +252,34 @@
                        th:text="${otherLanguage.code == 'tr'} ? 'TR' : 'EN'">Dil</a>
                 </div>
 
+                <!--/* Lite YouTube video facade: yalnızca bu çevirinin youtube_video_id alanı
+                     doluysa render edilir; sayfa yüklenirken iframe/YouTube script'i yoktur. */-->
+                <section th:if="${youtubeVideoId != null}" class="lesson-video mb-4" aria-labelledby="lesson-video-heading">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <h2 id="lesson-video-heading" class="h6 text-uppercase text-muted fw-bold mb-0"
+                            th:text="#{video.sectionTitle}">Video Lesson</h2>
+                        <a class="small text-decoration-none"
+                           th:href="'https://www.youtube.com/watch?v=' + ${youtubeVideoId}"
+                           target="_blank" rel="noopener noreferrer">
+                            <span th:text="#{video.watchOnYouTube}">Watch on YouTube</span> &nearr;
+                        </a>
+                    </div>
+                    <div class="yt-facade">
+                        <button type="button" class="yt-facade-trigger"
+                                th:attr="data-video-id=${youtubeVideoId},data-video-title=${translation.title}"
+                                th:aria-label="#{video.playLabel(${translation.title})}">
+                            <img class="yt-facade-thumb"
+                                 th:src="'https://i.ytimg.com/vi/' + ${youtubeVideoId} + '/hqdefault.jpg'"
+                                 th:alt="${translation.title}"
+                                 width="480" height="360" loading="lazy" decoding="async"/>
+                            <span class="yt-facade-play" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+                            </span>
+                        </button>
+                    </div>
+                    <p class="small text-muted mt-1 mb-0" th:text="#{video.privacyNote}">Clicking play loads YouTube (privacy-enhanced mode).</p>
+                </section>
+
                 <!-- th:utext: contentHtml, CommonMark ile SUNUCUDA üretilen güvenilir/repo-kontrollü
                      Markdown'dan geliyor (kullanıcı girdisi değil). İleride bu içerik kullanıcıdan/
                      üçüncü taraftan gelmeye başlarsa, escape'siz basmadan önce mutlaka bir
@@ -326,6 +378,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/languages/dockerfile.min.js"></script>
 <script>hljs.highlightAll();</script>
 <script th:src="@{/js/quiz.js}"></script>
+<script th:if="${contentAvailable and youtubeVideoId != null}" defer th:src="@{/js/youtube-embed.js}"></script>
 <script th:if="${isAdmin and contentAvailable and aiTutorAvailable}" th:src="@{/js/ai-tutor.js}"></script>
 
 </body>

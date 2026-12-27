@@ -73,4 +73,18 @@ public class TopicTranslation {
      */
     @Column(name = "updated_at", nullable = false)
     private LocalDate updatedAt;
+
+    /**
+     * Bu dersin ilgili dildeki opsiyonel YouTube video kimliği (11 karakter, {@code ^[A-Za-z0-9_-]{11}$}).
+     * {@code null} ise ders sayfasında video bileşeni ve {@code youtube-embed.js} hiç render edilmez.
+     */
+    @Column(name = "youtube_video_id", length = 20)
+    private String youtubeVideoId;
+
+    /**
+     * Videonun YouTube'daki gerçek yayın tarihi (opsiyonel). Yalnızca {@code youtubeVideoId} ile
+     * birlikte dolu olduğunda {@code VideoObject} JSON-LD bloğu üretilir.
+     */
+    @Column(name = "youtube_upload_date")
+    private LocalDate youtubeUploadDate;
 }
