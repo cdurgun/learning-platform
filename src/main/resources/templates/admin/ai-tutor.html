@@ -11,6 +11,7 @@
     <meta th:if="${tutorAvailable and _csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
 
     <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg(v=2)}"/>
+    <script th:replace="~{fragments/layout :: themeInit}"></script>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css"/>
     <link rel="stylesheet" th:href="@{/css/custom.css}"/>

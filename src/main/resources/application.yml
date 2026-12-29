@@ -45,6 +45,14 @@ app:
     google:
       client-id: ${GOOGLE_CLIENT_ID:}
       client-secret: ${GOOGLE_CLIENT_SECRET:}
+  # Çerez onayı ve GA4 ölçümü (bkz. GlobalModelAttributes, fragments/layout.html,
+  # static/js/consent.js). Varsayılan KAPALI: yalnızca ANALYTICS_CONSENT_ENABLED=true
+  # verildiğinde onay banner'ı görünür; GA4 ise buna ek olarak geçerli bir
+  # GA4_MEASUREMENT_ID (G-...) verildiğinde ve ziyaretçi açıkça "Kabul Et" dediğinde
+  # tarayıcıda dinamik yüklenir. Measurement ID repoya yazılmaz, yalnızca env'den okunur.
+  analytics:
+    consent-enabled: ${ANALYTICS_CONSENT_ENABLED:false}
+    ga4-measurement-id: ${GA4_MEASUREMENT_ID:}
 
 # Faz D: AI/n8n'in soru havuzuna yazdığı /api/internal/questions/ingest rotasını
 # korur (bkz. QuizIngestApiKeyInterceptor). Ortam değişkeni verilmezse BOŞ kalır

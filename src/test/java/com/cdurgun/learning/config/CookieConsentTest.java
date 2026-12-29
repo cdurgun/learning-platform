@@ -55,16 +55,18 @@ class CookieConsentTest {
     }
 
     @Test
-    void consentScriptIsServedAndLoadsNoAnalytics() throws Exception {
+    void consentScriptIsServedAndDoesNotExposeGa4WhenMeasurementIdIsBlank() throws Exception {
         String html = mockMvc.perform(get("/en")).andReturn().getResponse().getContentAsString();
+        assertThat(html).doesNotContain("data-ga4-id");
+        assertThat(html.toLowerCase()).doesNotContain("gtag", "googletagmanager", "google-analytics", "adsbygoogle");
+
         Matcher script = CONSENT_SCRIPT.matcher(html);
         assertThat(script.find()).isTrue();
 
         String js = mockMvc.perform(get(script.group(1)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(js).contains("localStorage");
-        assertThat(js.toLowerCase()).doesNotContain("gtag", "googletagmanager", "google-analytics", "adsbygoogle");
-        assertThat(html.toLowerCase()).doesNotContain("gtag", "googletagmanager", "google-analytics", "adsbygoogle");
+        assertThat(js).contains("localStorage", "data-ga4-id", "analytics_storage", "ad_storage");
+        assertThat(js.toLowerCase()).doesNotContain("adsbygoogle");
     }
 }

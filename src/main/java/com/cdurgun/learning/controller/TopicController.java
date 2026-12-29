@@ -37,12 +37,14 @@ import java.net.URI;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Controller
 public class TopicController {
 
     private static final String TITLE_SITE_SUFFIX = " | LearnForgeX";
     private static final int MAX_TITLE_LENGTH = 60;
+    private static final Pattern YOUTUBE_VIDEO_ID_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{11}$");
 
     private final TopicRepository topicRepository;
     private final TopicTranslationRepository topicTranslationRepository;
@@ -157,6 +159,10 @@ public class TopicController {
         model.addAttribute("aiTutorAvailable", aiTutorSettings.isUsable());
         model.addAttribute("translation", translation.get());
         model.addAttribute("summaryHtml", SummaryFormatter.toHtml(translation.get().getSummary()));
+        String youtubeVideoId = normalizeYoutubeVideoId(translation.get().getYoutubeVideoId());
+        model.addAttribute("youtubeVideoId", youtubeVideoId);
+        model.addAttribute("youtubeUploadDate",
+                youtubeVideoId != null ? translation.get().getYoutubeUploadDate() : null);
 
         MarkdownService.MarkdownRenderResult rendered =
                 markdownService.render(rawMarkdown.get(), slug, expectedOutputLabel(language));
@@ -306,6 +312,14 @@ public class TopicController {
      * o dilin kendi locale'inde çözüyoruz (örn. eksik olan İngilizce ise "English",
      * eksik olan Türkçe ise "Türkçe" — {@code language.name} anahtarı üzerinden).
      */
+    static String normalizeYoutubeVideoId(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        return YOUTUBE_VIDEO_ID_PATTERN.matcher(trimmed).matches() ? trimmed : null;
+    }
+
     private String buildUnavailableMessage(Language language) {
         Locale locale = Locale.forLanguageTag(language.getCode());
         String languageName = messageSource.getMessage("language.name", null, locale);

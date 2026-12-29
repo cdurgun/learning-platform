@@ -96,6 +96,8 @@ class SeoBasicsTest {
             mockMvc.perform(get(path))
                     .andExpect(content().string(not(containsString("cookie-consent"))))
                     .andExpect(content().string(not(containsString("data-consent-open"))))
+                    .andExpect(content().string(not(containsString("data-ga4-id"))))
+                    .andExpect(content().string(not(containsString("googletagmanager"))))
                     .andExpect(content().string(not(containsString("consent.js"))))
                     .andExpect(content().string(not(containsString("/js/consent-"))));
         }
