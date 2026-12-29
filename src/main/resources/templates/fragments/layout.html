@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8"/>
     <!-- Bu dosya doğrudan render edilmez; yalnızca aşağıdaki fragment'leri barındırır. -->
+    <!-- FOUC önleyici tema başlatıcısı: tüm sayfalarda bootstrap.min.css'ten önce çalışır;
+         varsayılan aydınlık temada hiçbir DOM değişikliği yapmaz, yalnızca kullanıcı daha
+         önce karanlık temayı seçtiyse boyamadan önce data-bs-theme="dark" yazar. -->
+    <script th:fragment="themeInit">(function(){try{if(localStorage.getItem('lfx_theme')==='dark'){document.documentElement.setAttribute('data-bs-theme','dark');}}catch(e){}})();</script>
 </head>
 <body>
 
@@ -39,6 +43,23 @@
             <div th:replace="~{fragments/layout :: social('')}"></div>
             <span class="navbar-divider" aria-hidden="true"></span>
         </div>
+        <button type="button"
+                class="btn btn-sm btn-outline-light navbar-search-btn d-none d-md-inline-flex align-items-center gap-2"
+                data-search-open
+                th:aria-label="#{search.openLabel}" th:title="#{search.openLabel}">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+            <span th:text="#{search.button}">Ara</span>
+            <kbd class="navbar-search-kbd">Ctrl K</kbd>
+        </button>
+        <button type="button"
+                class="btn btn-sm btn-outline-light theme-toggle-btn d-none d-md-inline-flex align-items-center justify-content-center"
+                data-theme-toggle
+                aria-pressed="false"
+                th:attr="data-label-dark=#{theme.switchToDark},data-label-light=#{theme.switchToLight}"
+                th:aria-label="#{theme.switchToDark}" th:title="#{theme.switchToDark}">
+            <svg class="theme-icon-dark" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/></svg>
+            <svg class="theme-icon-light" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/></svg>
+        </button>
         <!--/* md altında navbar tek satıra sığsın diye (custom.css "Navbar: md altı kompakt"):
              Sign in/Logout yalnızca ikon (metin ekran okuyucular için kalır), kullanıcı adı
              gizlenir, dil butonlarından yalnızca DİĞER dile geçen gösterilir. */-->
@@ -72,14 +93,32 @@
     </div>
 </nav>
 
-<aside th:fragment="sidebar" id="sidebarOffcanvas" class="offcanvas-lg offcanvas-start col-lg-2 bg-light border-end sidebar-nav"
+<aside th:fragment="sidebar" id="sidebarOffcanvas" class="offcanvas-lg offcanvas-start col-lg-2 bg-body-tertiary border-end sidebar-nav"
        tabindex="-1" aria-labelledby="sidebarOffcanvasLabel">
-    <div class="offcanvas-header d-lg-none">
-        <h5 class="offcanvas-title" id="sidebarOffcanvasLabel" th:text="#{nav.menu}">Menü</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas"
+    <div class="offcanvas-header d-lg-none gap-2">
+        <h5 class="offcanvas-title me-auto" id="sidebarOffcanvasLabel" th:text="#{nav.menu}">Menü</h5>
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary theme-toggle-btn d-inline-flex align-items-center justify-content-center"
+                data-theme-toggle
+                aria-pressed="false"
+                th:attr="data-label-dark=#{theme.switchToDark},data-label-light=#{theme.switchToLight}"
+                th:aria-label="#{theme.switchToDark}" th:title="#{theme.switchToDark}">
+            <svg class="theme-icon-dark" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/></svg>
+            <svg class="theme-icon-light" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/></svg>
+        </button>
+        <button type="button" class="btn-close ms-0" data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas"
                 th:aria-label="#{nav.close}"></button>
     </div>
     <div class="offcanvas-body p-3 d-block">
+        <div class="d-md-none mb-3">
+            <button type="button"
+                    class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center gap-2 sidebar-search-btn"
+                    data-search-open
+                    th:aria-label="#{search.openLabel}">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+                <span class="text-truncate" th:text="#{search.placeholder}">Ders ara...</span>
+            </button>
+        </div>
         <div th:each="course : ${nav}" class="mb-4">
             <h6 class="text-uppercase small fw-bold">
                 <a class="text-muted text-decoration-none"
@@ -174,12 +213,55 @@
         <a class="link-secondary mx-2" th:href="@{/{lang}/contact(lang=${footerLang})}" th:text="#{page.contact.title}">Contact</a>
         <a class="link-secondary mx-2" th:href="@{/{lang}/privacy(lang=${footerLang})}" th:text="#{page.privacy.title}">Privacy Policy</a>
         <a class="link-secondary mx-2" th:href="@{/{lang}/terms(lang=${footerLang})}" th:text="#{page.terms.title}">Terms of Use</a>
+        <button type="button" class="btn btn-link link-secondary footer-action-link mx-2 d-md-none"
+                data-search-open th:text="#{search.button}">Search</button>
+        <button type="button" class="btn btn-link link-secondary footer-action-link mx-2"
+                data-theme-toggle aria-pressed="false"
+                th:attr="data-label-dark=#{theme.switchToDark},data-label-light=#{theme.switchToLight},data-short-dark=#{theme.darkShort},data-short-light=#{theme.lightShort}"
+                th:aria-label="#{theme.switchToDark}" th:title="#{theme.switchToDark}">
+            <span data-theme-text th:text="#{theme.darkShort}">Dark mode</span>
+        </button>
         <button th:if="${consentEnabled}" type="button" class="btn btn-link link-secondary cookie-consent-link mx-2"
                 data-consent-open th:text="#{consent.settingsLink}">Cookie settings</button>
     </nav>
     <div th:replace="~{fragments/layout :: social('justify-content-center mb-2')}"></div>
     <span>&copy; 2026 Learn<span class="brand-accent">Forge</span>X</span>
 </footer>
+
+<div id="searchModal" class="modal fade" tabindex="-1" role="dialog" aria-modal="true"
+     th:aria-label="#{search.modalTitle}" data-nosnippet
+     th:attr="data-search-index-url=@{/{lang}/api/search-index(lang=${footerLang})},
+              data-topic-base-url=@{/{lang}/topics/(lang=${footerLang})},
+              data-empty-hint=#{search.emptyHint},
+              data-no-results=#{search.noResults},
+              data-loading-text=#{search.loading},
+              data-error-text=#{search.error}">
+    <div class="modal-dialog modal-dialog-scrollable search-modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-2 px-3 gap-2">
+                <svg class="text-muted flex-shrink-0" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+                <input type="search" id="searchModalInput" class="form-control border-0 shadow-none px-1 search-modal-input"
+                       autocomplete="off" spellcheck="false"
+                       th:placeholder="#{search.placeholder}"
+                       th:aria-label="#{search.placeholder}"
+                       aria-controls="searchModalResults"/>
+                <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="modal"
+                        th:aria-label="#{nav.close}"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="searchModalStatus" class="p-3 text-muted small" role="status" aria-live="polite"
+                     th:text="#{search.emptyHint}">Ders başlığı, özet veya kategori adı yazın...</div>
+                <div id="searchModalResults" class="list-group list-group-flush search-results-list" role="listbox" hidden></div>
+            </div>
+            <div class="modal-footer py-1 px-3 justify-content-between text-muted small d-none d-md-flex">
+                <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> <span th:text="#{search.hintNavigate}">seç</span> &middot; <kbd>&crarr;</kbd> <span th:text="#{search.hintOpen}">aç</span></span>
+                <span><kbd>Esc</kbd> <span th:text="#{search.hintClose}">kapat</span></span>
+            </div>
+        </div>
+    </div>
+</div>
+<script defer th:src="@{/js/theme.js}"></script>
+<script defer th:src="@{/js/search.js}"></script>
 
 <th:block th:if="${consentEnabled}">
     <div id="cookie-consent" class="cookie-consent" role="region" tabindex="-1" data-nosnippet hidden

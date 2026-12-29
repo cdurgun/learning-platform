@@ -159,6 +159,7 @@
     <meta th:if="${isAdmin and contentAvailable and aiTutorAvailable and _csrf != null}"
           name="_csrf_header" th:content="${_csrf.headerName}"/>
 
+    <script th:replace="~{fragments/layout :: themeInit}"></script>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css"/>
     <link rel="stylesheet" th:href="@{/css/custom.css}"/>
@@ -284,7 +285,9 @@
                      Markdown'dan geliyor (kullanıcı girdisi değil). İleride bu içerik kullanıcıdan/
                      üçüncü taraftan gelmeye başlarsa, escape'siz basmadan önce mutlaka bir
                      HTML sanitizer (örn. OWASP Java HTML Sanitizer) araya girmeli. -->
-                <article class="markdown-content" th:utext="${contentHtml}">
+                <article class="markdown-content"
+                         th:attr="data-copy-label=#{code.copy},data-copied-label=#{code.copied}"
+                         th:utext="${contentHtml}">
                     İçerik
                 </article>
 
@@ -378,6 +381,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/languages/dockerfile.min.js"></script>
 <script>hljs.highlightAll();</script>
 <script th:src="@{/js/quiz.js}"></script>
+<script th:if="${contentAvailable}" defer th:src="@{/js/code-copy.js}"></script>
 <script th:if="${contentAvailable and youtubeVideoId != null}" defer th:src="@{/js/youtube-embed.js}"></script>
 <script th:if="${isAdmin and contentAvailable and aiTutorAvailable}" th:src="@{/js/ai-tutor.js}"></script>
 

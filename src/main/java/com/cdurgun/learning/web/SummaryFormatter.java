@@ -30,4 +30,15 @@ public final class SummaryFormatter {
         // "ü" gibi harfleri de &uuml;'ye çevirirdi.
         return CODE_SPAN.matcher(HtmlUtils.htmlEscape(summary, "UTF-8")).replaceAll("<code>$1</code>");
     }
+
+    /**
+     * Arama dizini gibi düz metin tüketicileri için eşleşen ters tırnak çiftlerini soyar;
+     * HTML kaçışı YAPMAZ (JSON serileştirme + istemcide {@code textContent} kullanılır).
+     */
+    public static String toPlainText(String summary) {
+        if (summary == null) {
+            return "";
+        }
+        return CODE_SPAN.matcher(summary).replaceAll("$1");
+    }
 }
