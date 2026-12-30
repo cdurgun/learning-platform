@@ -357,6 +357,41 @@
                         <div th:text="${nextTopic.title()}">Başlık</div>
                     </a>
                 </nav>
+
+                <section th:if="${relatedTopics != null and !#lists.isEmpty(relatedTopics)}"
+                         class="related-topics mt-5 pt-4 border-top"
+                         aria-labelledby="related-topics-heading">
+                    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+                        <h2 id="related-topics-heading" class="h5 mb-0"
+                            th:text="#{topic.related.heading(${categoryName})}">Bu Kategorideki Diğer Dersler</h2>
+                        <a class="small text-decoration-none"
+                           th:href="@{/{lang}/courses/{slug}(lang=${language.code}, slug=${topic.category.course.slug})} + '#' + ${topic.category.slug}"
+                           th:text="#{topic.related.viewAll}">Kategoriyi gör &rarr;</a>
+                    </div>
+                    <div class="row row-cols-1 row-cols-md-3 g-3">
+                        <div class="col" th:each="related : ${relatedTopics}">
+                            <div class="card h-100 position-relative related-topic-card">
+                                <div class="card-body d-flex flex-column p-3">
+                                    <h3 class="h6 card-title mb-1">
+                                        <a class="stretched-link text-decoration-none related-topic-link"
+                                           th:href="@{/{lang}/topics/{slug}(lang=${language.code}, slug=${related.slug()})}"
+                                           th:text="${related.title()}">Konu Başlığı</a>
+                                    </h3>
+                                    <p class="card-text small text-muted mb-2 related-topic-summary"
+                                       th:if="${related.summary() != null and !#strings.isEmpty(related.summary())}"
+                                       th:text="${related.summaryPlainText()}">Özet</p>
+                                    <div class="mt-auto pt-1">
+                                        <span class="badge text-bg-secondary"
+                                              th:text="#{${'difficulty.' + related.difficulty()}}">Zorluk</span>
+                                        <span class="text-muted small ms-1"
+                                              th:if="${related.estimatedMinutes() != null}"
+                                              th:text="${related.estimatedMinutes()} + ' ' + #{time.minutesShort}">15 dk</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
 
         </main>

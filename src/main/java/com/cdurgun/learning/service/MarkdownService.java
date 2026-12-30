@@ -1,6 +1,7 @@
 package com.cdurgun.learning.service;
 
 import org.commonmark.Extension;
+import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.ext.heading.anchor.HeadingAnchorExtension;
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
@@ -22,8 +23,9 @@ import java.util.regex.Pattern;
  *       {@code examples/} klasöründeki gerçek dosyasının içeriğiyle, fenced code block
  *       olarak değiştirir -- uzantı (ör. {@code .java}, {@code .jsx}) serbesttir, hem
  *       dosya yolunu hem üretilen code block'un dil etiketini belirler.</li>
- *   <li><b>Parse + render:</b> CommonMark ile, {@code HeadingAnchorExtension} sayesinde her
- *       başlığa otomatik {@code id} vererek, standart HTML üretir.</li>
+ *   <li><b>Parse + render:</b> CommonMark ile, {@code HeadingAnchorExtension} (her başlığa
+ *       otomatik {@code id}) ve {@code TablesExtension} (GFM tabloları) eklentileriyle standart
+ *       HTML üretir.</li>
  *   <li><b>Beklenen Çıktı:</b> bir {@code .java} örneğinin yanında aynı adlı bir {@code .out}
  *       dosyası varsa (bkz. {@link CodeExampleResolver#resolveOutput}), kod bloğunun hemen
  *       ardına ikinci bir fenced block eklenir; render sonrası bu blok, kod bloğunun kardeşi
@@ -83,7 +85,9 @@ public class MarkdownService {
 
     private static final Pattern H1_HEADING = Pattern.compile("<h1(\\s[^>]*)?>(.*?)</h1>", Pattern.DOTALL);
 
-    private final List<Extension> extensions = List.of(HeadingAnchorExtension.create());
+    private final List<Extension> extensions = List.of(
+            HeadingAnchorExtension.create(),
+            TablesExtension.create());
     private final Parser parser = Parser.builder().extensions(extensions).build();
     private final HtmlRenderer renderer = HtmlRenderer.builder().extensions(extensions).build();
     private final CodeExampleResolver codeExampleResolver;

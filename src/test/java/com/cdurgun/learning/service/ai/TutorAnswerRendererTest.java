@@ -271,14 +271,22 @@ class TutorAnswerRendererTest {
         return allowed;
     }
 
-    /** Tablo eklentisi yalnızca AI Tutor'a eklendi; ders sayfalarının markdown'ı tablo üretmez. */
+    /**
+     * Ders sayfalarının {@link MarkdownService}'i de artık GFM tablo üretir, ancak iki yol
+     * birbirinden bağımsız kalır: ders markdown'ı hizalama ({@code align}) özniteliğini korurken
+     * AI Tutor Safelist'i model çıktısındaki öznitelikleri temizler.
+     */
     @Test
-    void lessonMarkdownStillRendersNoTables() {
+    void lessonMarkdownRendersGfmTablesIndependentlyOfTutorSafelist() {
         MarkdownService lessons = new MarkdownService(new CodeExampleResolver(new DefaultResourceLoader()));
+        String table = "| a | b |\n|:--|--:|\n| 1 | 2 |\n";
 
-        String html = lessons.render("| a | b |\n|---|---|\n| 1 | 2 |\n", "no-such-topic").html();
+        String lessonHtml = lessons.render(table, "no-such-topic").html();
+        Document tutorHtml = rendered(table);
 
-        assertThat(html).doesNotContain("<table").contains("| a | b |");
+        assertThat(lessonHtml).contains("<table>").contains("align=\"right\"");
+        assertThat(tutorHtml.select("table")).hasSize(1);
+        assertThat(tutorHtml.select("[align]")).isEmpty();
     }
 
     // --- ham HTML çalışamaz ---

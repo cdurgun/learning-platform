@@ -453,11 +453,6 @@ def check_markdown(docs, db, f, slugs):
             f.add("markdown", "HATA", doc.path, None,
                   "kapanmamış kod bloğu (``` sayısı tek) -- dosyanın kalanı kod olarak render olur")
         lines = doc.lines
-        for i in range(1, len(lines)):
-            if (not doc.in_fence[i] and TABLE_SEPARATOR.match(lines[i]) and "|" in lines[i - 1]
-                    and not doc.in_fence[i - 1]):
-                f.add("markdown", "HATA", doc.path, i,
-                      "markdown tablosu (GFM tables eklentisi yok, düz metin olarak render olur)")
         i = 0
         while i < len(lines):
             if doc.in_fence[i] or not lines[i].startswith(">"):
@@ -480,6 +475,9 @@ def check_markdown(docs, db, f, slugs):
                 if any(re.match(r">\s*(```|~~~)", b) for b in block):
                     f.add("markdown", "HATA", doc.path, i + 1,
                           "Tip/Warning blockquote'u içinde kod bloğu var -- alert'e çevrilmez")
+                if any(TABLE_SEPARATOR.match(re.sub(r"^>\s?", "", b)) for b in block[1:]):
+                    f.add("markdown", "HATA", doc.path, i + 1,
+                          "Tip/Warning blockquote'u içinde tablo var -- alert'e çevrilmez")
             i = j
 
 

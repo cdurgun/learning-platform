@@ -17,6 +17,7 @@ import com.cdurgun.learning.service.PdfExportService;
 import com.cdurgun.learning.service.QuizService;
 import com.cdurgun.learning.web.LessonVideoView;
 import com.cdurgun.learning.web.SummaryFormatter;
+import com.cdurgun.learning.web.nav.CourseNav;
 import com.cdurgun.learning.web.nav.SequencedTopic;
 import com.cdurgun.learning.web.quiz.QuizSubmitRequest;
 import com.cdurgun.learning.web.quiz.QuizSubmitResponse;
@@ -48,6 +49,7 @@ public class TopicController {
 
     private static final String TITLE_SITE_SUFFIX = " | LearnForgeX";
     private static final int MAX_TITLE_LENGTH = 60;
+    private static final int MAX_RELATED_TOPICS = 3;
     private static final Pattern YOUTUBE_VIDEO_ID_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{11}$");
 
     private final TopicRepository topicRepository;
@@ -130,7 +132,8 @@ public class TopicController {
         model.addAttribute("language", language);
         model.addAttribute("otherLanguage", otherLanguage);
         model.addAttribute("otherLanguageAvailable", otherLanguageAvailable);
-        model.addAttribute("nav", navigationService.buildNavigation(language));
+        List<CourseNav> nav = navigationService.buildNavigation(language);
+        model.addAttribute("nav", nav);
         model.addAttribute("activeTopicSlug", slug);
 
         // Breadcrumb: Ana Sayfa > Kategori > Konu (Kurs crumb'ını bilerek eklemedik —
@@ -185,7 +188,7 @@ public class TopicController {
                 quizAccessible ? quiz.map(q -> quizService.loadQuiz(q.id())).orElse(List.of()) : List.of());
         model.addAttribute("quizLocked", quiz.isPresent() && !quizAccessible);
 
-        addPreviousAndNext(model, topic, slug, language);
+        addPreviousAndNext(model, topic, slug, language, nav);
 
         return "topic";
     }
@@ -255,7 +258,7 @@ public class TopicController {
      * öncekini/sonrakini bulur. Kategori sınırını geçmek otomatik olur çünkü sıra zaten
      * kategori sort_order + konu sort_order'a göre kurulu — bkz. buildCourseSequence.
      */
-    private void addPreviousAndNext(Model model, Topic topic, String slug, Language language) {
+    private void addPreviousAndNext(Model model, Topic topic, String slug, Language language, List<CourseNav> nav) {
         List<SequencedTopic> sequence = navigationService.buildCourseSequence(
                 topic.getCategory().getCourse().getId(), language);
 
@@ -273,6 +276,14 @@ public class TopicController {
 
         model.addAttribute("previousTopic", previous);
         model.addAttribute("nextTopic", next);
+        model.addAttribute("relatedTopics", NavigationService.selectRelatedInCategory(
+                nav,
+                topic.getCategory().getCourse().getSlug(),
+                topic.getCategory().getSlug(),
+                slug,
+                previous != null ? previous.slug() : null,
+                next != null ? next.slug() : null,
+                MAX_RELATED_TOPICS));
     }
 
     private String seoTitleOrTitle(TopicTranslation translation) {

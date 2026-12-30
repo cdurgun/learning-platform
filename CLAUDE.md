@@ -12,9 +12,8 @@ geçmişi). Bu iki dosya otomatik yüklenmez — ilgili göreve göre `grep` ile
 ## Teknoloji Yığını
 
 Spring Boot 4.1, Java 21, Thymeleaf + Bootstrap 5, PostgreSQL + Flyway, CommonMark
-(markdown render — yalnızca çekirdek CommonMark + `commonmark-ext-heading-anchor`,
-**GFM tables extension'ı yok**, markdown tablosu kullanma), highlight.js. Paket kökü:
-`com.cdurgun.learning`.
+(markdown render — çekirdek CommonMark + `commonmark-ext-heading-anchor` +
+`commonmark-ext-gfm-tables`), highlight.js. Paket kökü: `com.cdurgun.learning`.
 
 ## Mimari — Bunlar Kesinlikle Değişmeyecek Kurallar
 
