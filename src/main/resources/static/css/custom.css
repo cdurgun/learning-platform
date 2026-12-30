@@ -889,6 +889,33 @@ footer .social-instagram:focus-visible {
     border-color: rgba(63, 185, 80, 0.6);
 }
 
+/* Ders sonu kategori içi ilgili ders kartları (topic.html). */
+.related-topic-card {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.related-topic-card:hover,
+.related-topic-card:focus-within {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+}
+
+.related-topic-link {
+    color: var(--bs-body-color);
+}
+
+.related-topic-card:hover .related-topic-link,
+.related-topic-link:focus-visible {
+    color: var(--bs-link-color);
+}
+
+.related-topic-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
 @media (max-width: 767.98px) {
     .code-copy-btn {
         top: 0.5rem;
@@ -943,6 +970,11 @@ footer .social-instagram:focus-visible {
 
 [data-bs-theme="dark"] .markdown-content tbody tr:nth-child(even) {
     background-color: rgba(255, 255, 255, 0.025);
+}
+
+[data-bs-theme="dark"] .related-topic-card:hover,
+[data-bs-theme="dark"] .related-topic-card:focus-within {
+    box-shadow: 0 0.125rem 0.65rem rgba(0, 0, 0, 0.35);
 }
 
 [data-bs-theme="dark"] footer .brand-accent {

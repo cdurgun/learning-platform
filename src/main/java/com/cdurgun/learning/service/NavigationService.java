@@ -10,6 +10,7 @@ import com.cdurgun.learning.web.nav.SequencedTopic;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +72,65 @@ public class NavigationService {
     public List<SequencedTopic> buildCourseSequence(Long courseId, Language language) {
         return topicTranslationRepository.findPublishedNavigationRowsByCourse(courseId, language).stream()
                 .map(row -> new SequencedTopic(row.topicSlug(), row.title()))
+                .toList();
+    }
+
+    /**
+     * Aynı kategorideki diğer yayınlanmış derslerden, mevcut derse müfredat sırasında en yakın
+     * {@code limit} tanesini seçer ve kategori {@code sort_order} sırasında döner.
+     *
+     * <p>Mevcut ders ile hemen yanındaki Önceki/Sonraki butonlarında zaten gösterilen dersler
+     * tekrarlanmaz; ek SQL sorgusu atılmaz, halihazırda üretilmiş {@code nav} ağacı kullanılır.</p>
+     */
+    public static List<TopicNavItem> selectRelatedInCategory(List<CourseNav> nav,
+                                                              String courseSlug,
+                                                              String categorySlug,
+                                                              String currentTopicSlug,
+                                                              String previousSlug,
+                                                              String nextSlug,
+                                                              int limit) {
+        if (limit <= 0 || nav == null) {
+            return List.of();
+        }
+        List<TopicNavItem> categoryTopics = nav.stream()
+                .filter(course -> course.slug().equals(courseSlug))
+                .flatMap(course -> course.categories().stream())
+                .filter(category -> category.slug().equals(categorySlug))
+                .findFirst()
+                .map(CategoryNav::topics)
+                .orElse(List.of());
+        if (categoryTopics.isEmpty()) {
+            return List.of();
+        }
+
+        int currentIndex = -1;
+        for (int i = 0; i < categoryTopics.size(); i++) {
+            if (categoryTopics.get(i).slug().equals(currentTopicSlug)) {
+                currentIndex = i;
+                break;
+            }
+        }
+        final int anchor = currentIndex >= 0 ? currentIndex : 0;
+
+        record Candidate(int index, TopicNavItem item) {}
+        List<Candidate> candidates = new ArrayList<>();
+        for (int i = 0; i < categoryTopics.size(); i++) {
+            TopicNavItem item = categoryTopics.get(i);
+            String slug = item.slug();
+            if (slug.equals(currentTopicSlug) || slug.equals(previousSlug) || slug.equals(nextSlug)) {
+                continue;
+            }
+            candidates.add(new Candidate(i, item));
+        }
+
+        return candidates.stream()
+                .sorted(Comparator
+                        .<Candidate>comparingInt(c -> Math.abs(c.index() - anchor))
+                        .thenComparingInt(c -> c.index() > anchor ? 0 : 1)
+                        .thenComparingInt(Candidate::index))
+                .limit(limit)
+                .sorted(Comparator.comparingInt(Candidate::index))
+                .map(Candidate::item)
                 .toList();
     }
 

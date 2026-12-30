@@ -24,5 +24,10 @@ public record CourseNav(String name, String slug, List<CategoryNav> categories) 
         public String summaryHtml() {
             return SummaryFormatter.toHtml(summary);
         }
+
+        /** Bağlantı sarılı kartlarda (stretched-link) iç içe {@code <a>} üretmeyen düz özet metni. */
+        public String summaryPlainText() {
+            return SummaryFormatter.toPlainText(summary);
+        }
     }
 }
