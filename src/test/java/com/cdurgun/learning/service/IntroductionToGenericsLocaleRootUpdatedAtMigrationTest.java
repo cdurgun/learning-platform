@@ -62,10 +62,10 @@ class IntroductionToGenericsLocaleRootUpdatedAtMigrationTest {
 
     @Test
     void theTwoTargetTranslationsCarryTheNewDate() {
-        // introduction-to-generics daha sonra V1161'le ("Beklenen Çıktı" panelleri) yeniden ilerledi.
+        // introduction-to-generics daha sonra V1161'le ve en son core/V1168 (YouTube video dersleri) ile ilerledi.
         assertThat(allDates()).filteredOn(targeted())
-                .containsExactly(SLUG + "|en|" + PUBLISHED_AT + "|2026-11-07",
-                        SLUG + "|tr|" + PUBLISHED_AT + "|2026-11-07");
+                .containsExactly(SLUG + "|en|" + PUBLISHED_AT + "|2026-12-29",
+                        SLUG + "|tr|" + PUBLISHED_AT + "|2026-12-29");
     }
 
     @Test

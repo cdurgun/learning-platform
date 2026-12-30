@@ -61,9 +61,10 @@ class EnumExpectedOutputUpdatedAtMigrationTest {
 
     @Test
     void theTwoTargetTranslationsCarryTheNewDate() {
+        // enum sonradan core/V1168 (YouTube video dersleri) ile 2026-12-29'a ilerletildi.
         assertThat(allDates()).filteredOn(targeted())
-                .containsExactly("enum|en|" + PUBLISHED_AT + "|" + TARGET_DATE,
-                        "enum|tr|" + PUBLISHED_AT + "|" + TARGET_DATE);
+                .containsExactly("enum|en|" + PUBLISHED_AT + "|2026-12-29",
+                        "enum|tr|" + PUBLISHED_AT + "|2026-12-29");
     }
 
     @Test

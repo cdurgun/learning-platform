@@ -88,7 +88,12 @@ class GenericsExpectedOutputUpdatedAtMigrationTest {
 
     @Test
     void theTwelveTargetTranslationsCarryTheNewDate() {
-        assertThat(allDates()).filteredOn(targeted()).containsExactlyInAnyOrderElementsOf(expectedTargetRows());
+        // Altı generics dersinin tamamı sonradan core/V1168 (YouTube video dersleri) ile 2026-12-29'a ilerletildi.
+        List<String> expected = TARGET_SLUGS.stream().sorted()
+                .flatMap(slug -> List.of("en", "tr").stream()
+                        .map(language -> slug + "|" + language + "|" + PUBLISHED_AT + "|2026-12-29"))
+                .toList();
+        assertThat(allDates()).filteredOn(targeted()).containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test

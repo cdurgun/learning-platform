@@ -98,7 +98,14 @@ class ExceptionsRemainingExpectedOutputUpdatedAtMigrationTest {
 
     @Test
     void theFourTargetTranslationsCarryTheNewDate() {
-        assertThat(allDates()).filteredOn(targeted()).containsExactlyInAnyOrderElementsOf(expectedTargetRows());
+        // custom-exceptions sonradan core/V1168 (YouTube video dersleri) ile 2026-12-29'a ilerletildi;
+        // exception-handling-best-practices için kanalda henüz video yayınlanmadığından V1165 tarihinde kalır.
+        List<String> expected = expectedTargetRows().stream()
+                .map(row -> row.startsWith("custom-exceptions|")
+                        ? row.substring(0, row.lastIndexOf('|') + 1) + "2026-12-29"
+                        : row)
+                .toList();
+        assertThat(allDates()).filteredOn(targeted()).containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test

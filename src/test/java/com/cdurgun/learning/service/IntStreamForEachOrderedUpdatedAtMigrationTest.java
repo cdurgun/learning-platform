@@ -61,9 +61,10 @@ class IntStreamForEachOrderedUpdatedAtMigrationTest {
 
     @Test
     void theTwoTargetTranslationsCarryTheNewDate() {
+        // primitive-parallel-streams sonradan core/V1168 (YouTube video dersleri) ile 2026-12-29'a ilerletildi.
         assertThat(allDates()).filteredOn(targeted())
-                .containsExactly("primitive-parallel-streams|en|" + PUBLISHED_AT + "|" + TARGET_DATE,
-                        "primitive-parallel-streams|tr|" + PUBLISHED_AT + "|" + TARGET_DATE);
+                .containsExactly("primitive-parallel-streams|en|" + PUBLISHED_AT + "|2026-12-29",
+                        "primitive-parallel-streams|tr|" + PUBLISHED_AT + "|2026-12-29");
     }
 
     @Test

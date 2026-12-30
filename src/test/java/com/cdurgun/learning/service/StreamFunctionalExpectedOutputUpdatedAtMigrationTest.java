@@ -109,7 +109,15 @@ class StreamFunctionalExpectedOutputUpdatedAtMigrationTest {
 
     @Test
     void theTenTargetTranslationsCarryTheNewDate() {
-        assertThat(allDates()).filteredOn(targeted()).containsExactlyInAnyOrderElementsOf(expectedTargetRows());
+        // Dört ders (built-in-functional-interfaces, lambda-expressions, optional, stream-fundamentals)
+        // sonradan core/V1168 (YouTube video dersleri) ile 2026-12-29'a ilerletildi; terminal-operations
+        // V1164 tarihinde kalır.
+        List<String> expected = expectedTargetRows().stream()
+                .map(row -> row.startsWith("terminal-operations|")
+                        ? row
+                        : row.substring(0, row.lastIndexOf('|') + 1) + "2026-12-29")
+                .toList();
+        assertThat(allDates()).filteredOn(targeted()).containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
