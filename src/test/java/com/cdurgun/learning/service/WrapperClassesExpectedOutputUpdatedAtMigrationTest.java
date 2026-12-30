@@ -61,9 +61,10 @@ class WrapperClassesExpectedOutputUpdatedAtMigrationTest {
 
     @Test
     void theTwoTargetTranslationsCarryTheNewDate() {
+        // wrapper-classes sonradan core/V1168 (YouTube video dersleri) ile 2026-12-29'a ilerletildi.
         assertThat(allDates()).filteredOn(targeted())
-                .containsExactly("wrapper-classes|en|" + PUBLISHED_AT + "|" + TARGET_DATE,
-                        "wrapper-classes|tr|" + PUBLISHED_AT + "|" + TARGET_DATE);
+                .containsExactly("wrapper-classes|en|" + PUBLISHED_AT + "|2026-12-29",
+                        "wrapper-classes|tr|" + PUBLISHED_AT + "|2026-12-29");
     }
 
     @Test

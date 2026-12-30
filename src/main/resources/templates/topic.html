@@ -121,23 +121,24 @@
           ]
         }
         </script>
-        <!--/* VideoObject JSON-LD: yalnızca gerçek video ID ve gerçek YouTube yayın tarihi
-             birlikte doluysa üretilir (uploadDate olmadan GSC yapılandırılmış veri uyarısı
-             verir; topic_translation.published_at asla kullanılmaz). */-->
-        <script th:if="${youtubeVideoId != null and youtubeUploadDate != null}"
+        <!--/* VideoObject JSON-LD: derse bağlı her video için gerçek YouTube yayın tarihi ve
+             videonun kendi konuşma diliyle (inLanguage = video.audioLanguage) üretilir;
+             topic_translation.published_at hiçbir zaman video tarihi olarak kullanılmaz. */-->
+        <script th:each="video : ${lessonVideos}"
+                th:if="${video.uploadDate != null}"
                 type="application/ld+json" th:inline="javascript">
         {
           "@context": "https://schema.org",
           "@type": "VideoObject",
-          "name": /*[[${translation.seoTitle ?: translation.title}]]*/ "Konu",
+          "name": /*[[${video.fullTitle}]]*/ "Konu",
           "description": /*[[${translation.seoDescription ?: translation.summary}]]*/ "Özet",
           "thumbnailUrl": [
-            /*[[${'https://i.ytimg.com/vi/' + youtubeVideoId + '/hqdefault.jpg'}]]*/ "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+            /*[[${'https://i.ytimg.com/vi/' + video.youtubeVideoId + '/hqdefault.jpg'}]]*/ "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
           ],
-          "uploadDate": /*[[${#temporals.format(youtubeUploadDate, 'yyyy-MM-dd')}]]*/ "2026-01-01",
-          "contentUrl": /*[[${'https://www.youtube.com/watch?v=' + youtubeVideoId}]]*/ "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          "embedUrl": /*[[${'https://www.youtube-nocookie.com/embed/' + youtubeVideoId}]]*/ "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
-          "inLanguage": /*[[${language.code}]]*/ "en",
+          "uploadDate": /*[[${#temporals.format(video.uploadDate, 'yyyy-MM-dd')}]]*/ "2026-01-01",
+          "contentUrl": /*[[${'https://www.youtube.com/watch?v=' + video.youtubeVideoId}]]*/ "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          "embedUrl": /*[[${'https://www.youtube-nocookie.com/embed/' + video.youtubeVideoId}]]*/ "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+          "inLanguage": /*[[${video.audioLanguage}]]*/ "en",
           "publisher": {
             "@type": "Organization",
             "name": "LearnForgeX",
@@ -253,25 +254,55 @@
                        th:text="${otherLanguage.code == 'tr'} ? 'TR' : 'EN'">Dil</a>
                 </div>
 
-                <!--/* Lite YouTube video facade: yalnızca bu çevirinin youtube_video_id alanı
-                     doluysa render edilir; sayfa yüklenirken iframe/YouTube script'i yoktur. */-->
-                <section th:if="${youtubeVideoId != null}" class="lesson-video mb-4" aria-labelledby="lesson-video-heading">
+                <!--/* Lite YouTube video facade: yalnızca derse bağlı video varsa render edilir;
+                     sayfa yüklenirken iframe/YouTube script'i yoktur. Birden fazla video varsa
+                     tek 16:9 oynatıcı üzerinde kompakt bölüm seçici butonlar gösterilir. */-->
+                <section th:if="${lessonVideos != null and !#lists.isEmpty(lessonVideos)}"
+                         th:with="primaryVideo=${lessonVideos[0]}"
+                         class="lesson-video mb-4"
+                         aria-labelledby="lesson-video-heading"
+                         th:attr="data-page-lang=${language.code}">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                        <h2 id="lesson-video-heading" class="h6 text-uppercase text-muted fw-bold mb-0"
-                            th:text="#{video.sectionTitle}">Video Lesson</h2>
-                        <a class="small text-decoration-none"
-                           th:href="'https://www.youtube.com/watch?v=' + ${youtubeVideoId}"
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <h2 id="lesson-video-heading" class="h6 text-uppercase text-muted fw-bold mb-0"
+                                th:text="#{video.sectionTitle}">Video Lesson</h2>
+                            <span th:if="${showVideoSubtitleBadge}"
+                                  class="lesson-video-badge"
+                                  th:text="#{video.subtitleBadge}">English audio · Turkish subtitles</span>
+                        </div>
+                        <a class="small text-decoration-none lesson-video-external"
+                           th:href="'https://www.youtube.com/watch?v=' + ${primaryVideo.youtubeVideoId}"
                            target="_blank" rel="noopener noreferrer">
                             <span th:text="#{video.watchOnYouTube}">Watch on YouTube</span> &nearr;
                         </a>
                     </div>
+                    <div th:if="${#lists.size(lessonVideos) > 1}"
+                         class="lesson-video-parts mb-2"
+                         role="tablist"
+                         th:aria-label="#{video.partsLabel}">
+                        <button th:each="video, iter : ${lessonVideos}"
+                                type="button"
+                                class="lesson-video-part"
+                                th:classappend="${iter.first} ? ' active'"
+                                role="tab"
+                                th:attr="aria-selected=${iter.first},
+                                         data-video-id=${video.youtubeVideoId},
+                                         data-video-title=${video.fullTitle},
+                                         data-play-label=#{video.playLabel(${video.fullTitle})},
+                                         data-audio-lang=${video.audioLanguage}"
+                                th:text="${video.position + '. ' + video.title}">
+                            1. Video Part
+                        </button>
+                    </div>
                     <div class="yt-facade">
                         <button type="button" class="yt-facade-trigger"
-                                th:attr="data-video-id=${youtubeVideoId},data-video-title=${translation.title}"
-                                th:aria-label="#{video.playLabel(${translation.title})}">
+                                th:attr="data-video-id=${primaryVideo.youtubeVideoId},
+                                         data-video-title=${primaryVideo.fullTitle},
+                                         data-audio-lang=${primaryVideo.audioLanguage}"
+                                th:aria-label="#{video.playLabel(${primaryVideo.fullTitle})}">
                             <img class="yt-facade-thumb"
-                                 th:src="'https://i.ytimg.com/vi/' + ${youtubeVideoId} + '/hqdefault.jpg'"
-                                 th:alt="${translation.title}"
+                                 th:src="'https://i.ytimg.com/vi/' + ${primaryVideo.youtubeVideoId} + '/hqdefault.jpg'"
+                                 th:alt="${primaryVideo.fullTitle}"
                                  width="480" height="360" loading="lazy" decoding="async"/>
                             <span class="yt-facade-play" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" focusable="false"><path d="M8 5v14l11-7z"/></svg>
@@ -382,7 +413,7 @@
 <script>hljs.highlightAll();</script>
 <script th:src="@{/js/quiz.js}"></script>
 <script th:if="${contentAvailable}" defer th:src="@{/js/code-copy.js}"></script>
-<script th:if="${contentAvailable and youtubeVideoId != null}" defer th:src="@{/js/youtube-embed.js}"></script>
+<script th:if="${contentAvailable and lessonVideos != null and !#lists.isEmpty(lessonVideos)}" defer th:src="@{/js/youtube-embed.js}"></script>
 <script th:if="${isAdmin and contentAvailable and aiTutorAvailable}" th:src="@{/js/ai-tutor.js}"></script>
 
 </body>

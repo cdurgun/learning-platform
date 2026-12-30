@@ -5,7 +5,9 @@ import com.cdurgun.learning.config.CourseAccessPolicy;
 import com.cdurgun.learning.domain.Language;
 import com.cdurgun.learning.domain.Topic;
 import com.cdurgun.learning.domain.TopicTranslation;
+import com.cdurgun.learning.domain.TopicVideo;
 import com.cdurgun.learning.repository.TopicRepository;
+import com.cdurgun.learning.repository.TopicVideoRepository;
 import com.cdurgun.learning.service.CatalogNames;
 import com.cdurgun.learning.repository.TopicTranslationRepository;
 import com.cdurgun.learning.service.ContentResolver;
@@ -13,6 +15,7 @@ import com.cdurgun.learning.service.MarkdownService;
 import com.cdurgun.learning.service.NavigationService;
 import com.cdurgun.learning.service.PdfExportService;
 import com.cdurgun.learning.service.QuizService;
+import com.cdurgun.learning.web.LessonVideoView;
 import com.cdurgun.learning.web.SummaryFormatter;
 import com.cdurgun.learning.web.nav.SequencedTopic;
 import com.cdurgun.learning.web.quiz.QuizSubmitRequest;
@@ -34,6 +37,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -48,6 +52,7 @@ public class TopicController {
 
     private final TopicRepository topicRepository;
     private final TopicTranslationRepository topicTranslationRepository;
+    private final TopicVideoRepository topicVideoRepository;
     private final ContentResolver contentResolver;
     private final MarkdownService markdownService;
     private final NavigationService navigationService;
@@ -60,6 +65,7 @@ public class TopicController {
 
     public TopicController(TopicRepository topicRepository,
                             TopicTranslationRepository topicTranslationRepository,
+                            TopicVideoRepository topicVideoRepository,
                             ContentResolver contentResolver,
                             MarkdownService markdownService,
                             NavigationService navigationService,
@@ -71,6 +77,7 @@ public class TopicController {
                             AiTutorSettings aiTutorSettings) {
         this.topicRepository = topicRepository;
         this.topicTranslationRepository = topicTranslationRepository;
+        this.topicVideoRepository = topicVideoRepository;
         this.contentResolver = contentResolver;
         this.markdownService = markdownService;
         this.navigationService = navigationService;
@@ -159,10 +166,10 @@ public class TopicController {
         model.addAttribute("aiTutorAvailable", aiTutorSettings.isUsable());
         model.addAttribute("translation", translation.get());
         model.addAttribute("summaryHtml", SummaryFormatter.toHtml(translation.get().getSummary()));
-        String youtubeVideoId = normalizeYoutubeVideoId(translation.get().getYoutubeVideoId());
-        model.addAttribute("youtubeVideoId", youtubeVideoId);
-        model.addAttribute("youtubeUploadDate",
-                youtubeVideoId != null ? translation.get().getYoutubeUploadDate() : null);
+        List<LessonVideoView> lessonVideos = resolveLessonVideos(topic.getId(), language, translation.get().getTitle());
+        model.addAttribute("lessonVideos", lessonVideos);
+        model.addAttribute("showVideoSubtitleBadge",
+                language == Language.TR && lessonVideos.stream().anyMatch(v -> "en".equals(v.audioLanguage())));
 
         MarkdownService.MarkdownRenderResult rendered =
                 markdownService.render(rawMarkdown.get(), slug, expectedOutputLabel(language));
@@ -312,6 +319,45 @@ public class TopicController {
      * o dilin kendi locale'inde çözüyoruz (örn. eksik olan İngilizce ise "English",
      * eksik olan Türkçe ise "Türkçe" — {@code language.name} anahtarı üzerinden).
      */
+    private List<LessonVideoView> resolveLessonVideos(Long topicId, Language language, String lessonTitle) {
+        List<TopicVideo> candidates = topicVideoRepository.findForTopicAndLanguage(topicId, language);
+        if (candidates.isEmpty()) {
+            return List.of();
+        }
+        boolean hasLanguageSpecific = candidates.stream().anyMatch(v -> v.getLanguage() == language);
+        List<LessonVideoView> views = new ArrayList<>();
+        int displayPosition = 1;
+        for (TopicVideo candidate : candidates) {
+            if (hasLanguageSpecific ? candidate.getLanguage() != language : candidate.getLanguage() != null) {
+                continue;
+            }
+            String videoId = normalizeYoutubeVideoId(candidate.getYoutubeVideoId());
+            if (videoId == null) {
+                continue;
+            }
+            String partTitle = candidate.getTitle() != null ? candidate.getTitle().trim() : "";
+            String fullTitle = buildVideoFullTitle(lessonTitle, partTitle);
+            String audioLang = candidate.getAudioLanguage() != null
+                    ? candidate.getAudioLanguage().getCode()
+                    : Language.EN.getCode();
+            views.add(new LessonVideoView(
+                    displayPosition++,
+                    videoId,
+                    partTitle.isEmpty() ? lessonTitle : partTitle,
+                    fullTitle,
+                    audioLang,
+                    candidate.getUploadDate()));
+        }
+        return List.copyOf(views);
+    }
+
+    static String buildVideoFullTitle(String lessonTitle, String partTitle) {
+        if (partTitle == null || partTitle.isBlank() || partTitle.equalsIgnoreCase(lessonTitle)) {
+            return lessonTitle;
+        }
+        return lessonTitle + " — " + partTitle;
+    }
+
     static String normalizeYoutubeVideoId(String raw) {
         if (raw == null) {
             return null;

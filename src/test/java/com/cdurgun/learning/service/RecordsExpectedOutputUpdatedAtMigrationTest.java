@@ -61,9 +61,10 @@ class RecordsExpectedOutputUpdatedAtMigrationTest {
 
     @Test
     void theTwoTargetTranslationsCarryTheNewDate() {
+        // records sonradan core/V1168 (YouTube video dersleri) ile 2026-12-29'a ilerletildi.
         assertThat(allDates()).filteredOn(targeted())
-                .containsExactly("records|en|" + PUBLISHED_AT + "|" + TARGET_DATE,
-                        "records|tr|" + PUBLISHED_AT + "|" + TARGET_DATE);
+                .containsExactly("records|en|" + PUBLISHED_AT + "|2026-12-29",
+                        "records|tr|" + PUBLISHED_AT + "|2026-12-29");
     }
 
     @Test
