@@ -60,8 +60,8 @@ DB'ye dayanan bulgular eski veriyi yansıtır.
   olmayan sıradan bir alıntıdır. Numaralı adım listesindeki eşleşmeyen atıflar HATA değil OLASI
   sayılır: orada tırnaklı "X bölümü" çoğunlukla bir aracın arayüzündeki bölümdür. Yayındaki quiz
   sorularının metni de (tek ve çift tırnaklı atıflar) aynı şekilde taranır.
-- **markdown** — tablo (render edilmez), Tip/Warning blockquote'unun çok paragraflı olması ya da
-  kod bloğu içermesi (alert'e çevrilmez), kapanmamış kod bloğu.
+- **markdown** — Tip/Warning blockquote'unun çok paragraflı olması ya da kod bloğu/tablo
+  içermesi (alert'e çevrilmez), kapanmamış kod bloğu.
 - **migration** — sürüm numarası çakışması, hatalı dosya adı, dolar-süslü-parantez.
   `application.yml`'de `placeholder-replacement: false` olduğu sürece sonuncusu yalnızca BİLGİ'dir.
 - **soru** — yayındaki quiz sorularında şık harfine (A/B/C/D) atıf. Açıklamanın "A ve B..." diye

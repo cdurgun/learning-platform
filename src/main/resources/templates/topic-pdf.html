@@ -157,6 +157,8 @@
         /* Inline kod (metin içi `kod`) -- code block'un DIŞINDAKİ <code> */
         .pdf-content p code,
         .pdf-content li code,
+        .pdf-content th code,
+        .pdf-content td code,
         .pdf-summary code {
             font-family: 'PDF Mono', monospace;
             font-size: 9pt;
@@ -244,6 +246,44 @@
             padding-left: 0.4cm;
             color: #495057;
             margin: 0 0 0.4cm 0;
+        }
+
+        /* GFM tabloları (MarkdownService + TablesExtension) -- CSS 2.1 uyumlu;
+           -fs-table-paginate çok sayfalı tablolarda thead başlık satırını yeni sayfada tekrarlar. */
+        .pdf-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 0 0.4cm 0;
+            font-size: 9.5pt;
+            -fs-table-paginate: paginate;
+        }
+
+        .pdf-content tr {
+            page-break-inside: avoid;
+        }
+
+        .pdf-content th,
+        .pdf-content td {
+            border: 0.5pt solid #cbd5e1;
+            padding: 0.16cm 0.24cm;
+            text-align: left;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        .pdf-content th {
+            background-color: #f1f5f9;
+            font-weight: 700;
+        }
+
+        .pdf-content th[align="center"],
+        .pdf-content td[align="center"] {
+            text-align: center;
+        }
+
+        .pdf-content th[align="right"],
+        .pdf-content td[align="right"] {
+            text-align: right;
         }
     </style>
 </head>

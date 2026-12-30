@@ -117,6 +117,45 @@ body {
     color: #6c757d;
 }
 
+/* Ders içi GFM tabloları (MarkdownService + TablesExtension). display:block + width:max-content +
+   max-width:100% dar tabloları içeriği kadar tutar, geniş tabloları ise dar ekranda sayfayı
+   taşırmadan tablonun kendi içinde yatay kaydırır. */
+.markdown-content table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 0 0 1rem;
+    border-collapse: collapse;
+}
+
+.markdown-content th,
+.markdown-content td {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    text-align: left;
+    vertical-align: top;
+}
+
+.markdown-content th {
+    font-weight: 600;
+    background-color: var(--bs-tertiary-bg);
+}
+
+.markdown-content th[align="center"],
+.markdown-content td[align="center"] {
+    text-align: center;
+}
+
+.markdown-content th[align="right"],
+.markdown-content td[align="right"] {
+    text-align: right;
+}
+
+.markdown-content tbody tr:nth-child(even) {
+    background-color: rgba(0, 0, 0, 0.018);
+}
+
 .navbar-brand {
     font-weight: 600;
 }
@@ -900,6 +939,10 @@ footer .social-instagram:focus-visible {
 [data-bs-theme="dark"] .markdown-content blockquote {
     border-left-color: var(--bs-border-color);
     color: var(--bs-secondary-color);
+}
+
+[data-bs-theme="dark"] .markdown-content tbody tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.025);
 }
 
 [data-bs-theme="dark"] footer .brand-accent {
