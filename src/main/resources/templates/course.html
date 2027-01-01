@@ -92,8 +92,28 @@
 
             <h1 class="mb-2" th:text="${pageTitle}">Kurs</h1>
             <p class="lead mb-2" th:text="${courseDescription}">Açıklama</p>
-            <p class="text-muted small mb-4"
+            <p class="text-muted small"
+               th:classappend="${currentUserDisplayName != null} ? 'mb-2' : 'mb-4'"
                th:text="#{course.summary(${topicCount}, ${#lists.size(course.categories())})}">45 ders, 8 kategori</p>
+
+            <div th:if="${currentUserDisplayName != null}"
+                 th:with="completedCount=${course.completedCount(completedTopicSlugs)},
+                          completionPct=${course.completionPercent(completedTopicSlugs)}"
+                 class="course-progress-summary mb-4"
+                 data-course-progress>
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                    <span class="fw-medium"
+                          th:text="#{progress.courseSummary(${completedCount}, ${topicCount}, ${completionPct})}">0 / 45 ders tamamlandı · %0</span>
+                </div>
+                <div class="progress course-progress-bar"
+                     role="progressbar"
+                     th:aria-label="#{progress.courseAriaLabel(${course.name()})}"
+                     th:aria-valuenow="${completionPct}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                    <div class="progress-bar bg-success" th:style="'width: ' + ${completionPct} + '%'"></div>
+                </div>
+            </div>
 
             <!-- Kategori başlığının id'si kategori slug'ıdır: konu sayfasındaki breadcrumb
                  buraya /courses/{slug}#{kategori-slug} ile bağlanır. -->
@@ -104,7 +124,13 @@
                     <div class="col" th:each="topicItem : ${category.topics()}">
                         <div class="card h-100 shadow-sm position-relative">
                             <div class="card-body">
-                                <h3 class="card-title h6" th:text="${topicItem.title()}">Konu</h3>
+                                <div class="d-flex align-items-start justify-content-between gap-2">
+                                    <h3 class="card-title h6" th:text="${topicItem.title()}">Konu</h3>
+                                    <span th:if="${currentUserDisplayName != null and completedTopicSlugs != null and completedTopicSlugs.contains(topicItem.slug())}"
+                                          class="topic-card-check flex-shrink-0"
+                                          th:title="#{progress.completed}"
+                                          th:aria-label="#{progress.completed}">&#10003;</span>
+                                </div>
                                 <p class="card-text small text-muted" th:utext="${topicItem.summaryHtml()}">Özet</p>
                                 <div class="mb-2">
                                     <span class="badge text-bg-secondary"

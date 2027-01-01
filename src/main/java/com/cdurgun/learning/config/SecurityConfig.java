@@ -10,7 +10,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -105,6 +108,8 @@ public class SecurityConfig {
                         .access(courseAccessPolicy.topicQuizAccess())
                         .requestMatchers("/{lang:en|tr}/quiz/{definitionSlug}", "/{lang:en|tr}/quiz/{definitionSlug}/**")
                         .access(courseAccessPolicy.quizDefinitionAccess())
+                        // Ders ilerleme işaretleme yalnızca girişli kullanıcılar içindir (CSRF açık).
+                        .requestMatchers(HttpMethod.POST, "/{lang:en|tr}/topics/{slug}/progress").authenticated()
                         // Geri kalan her şey (anasayfa, ders içeriği, Practice API -- course
                         // kontrolü serviste --, AI ingestion -- kendi X-Api-Key interceptor'ıyla
                         // zaten korunuyor) anonim erişime açık.
@@ -146,7 +151,12 @@ public class SecurityConfig {
                                                 // AI Tutor JSON uç noktaları (ai-tutor.js'in fetch()'i). CSRF
                                                 // muafiyetinde BİLİNÇLİ OLARAK yoklar: oturum adına para harcarlar.
                                                 PathPatternRequestMatcher.pathPattern("/{lang:en|tr}/admin/ai-tutor/messages"),
-                                                PathPatternRequestMatcher.pathPattern("/{lang:en|tr}/admin/ai-tutor/conversations/*")))
+                                                PathPatternRequestMatcher.pathPattern("/{lang:en|tr}/admin/ai-tutor/conversations/*"),
+                                                // Ders ilerleme toggle'ı: JS fetch() (Accept: application/json) oturum
+                                                // düşmüşse 401 alır, JS kapalı standart form POST ise 302 ile login'e gider.
+                                                request -> PathPatternRequestMatcher.pathPattern(
+                                                        HttpMethod.POST, "/{lang:en|tr}/topics/*/progress").matches(request)
+                                                        && wantsJson(request)))
                                 .defaultEntryPoint(new LoginUrlAuthenticationEntryPoint(LOGIN_PAGE))
                                 .build()))
                 .sessionManagement(session -> session
@@ -267,5 +277,10 @@ public class SecurityConfig {
                 return "/" + LangPath.extractLangOrDefault(request.getRequestURI());
             }
         };
+    }
+
+    private static boolean wantsJson(HttpServletRequest request) {
+        String accept = request.getHeader(HttpHeaders.ACCEPT);
+        return accept != null && accept.contains(MediaType.APPLICATION_JSON_VALUE);
     }
 }

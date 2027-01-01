@@ -141,10 +141,23 @@
                 <div class="collapse" th:classappend="${categoryIsActive} ? 'show' : ''" th:id="${categoryId}">
                     <ul class="nav flex-column mb-2">
                         <li class="nav-item" th:each="topicItem : ${category.topics()}">
-                            <a class="nav-link py-1 px-2"
+                            <a th:if="${currentUserDisplayName == null}"
+                               class="nav-link py-1 px-2"
                                th:classappend="${activeTopicSlug != null and activeTopicSlug == topicItem.slug()} ? 'fw-bold text-primary' : ''"
                                th:href="@{/{lang}/topics/{slug}(lang=${language.code}, slug=${topicItem.slug()})}"
                                th:text="${topicItem.title()}">Konu</a>
+                            <a th:if="${currentUserDisplayName != null}"
+                               class="nav-link py-1 px-2 d-flex align-items-center justify-content-between gap-1"
+                               th:classappend="${activeTopicSlug != null and activeTopicSlug == topicItem.slug()} ? 'fw-bold text-primary' : ''"
+                               th:attr="data-sidebar-topic=${topicItem.slug()}"
+                               th:href="@{/{lang}/topics/{slug}(lang=${language.code}, slug=${topicItem.slug()})}">
+                                <span th:text="${topicItem.title()}">Konu</span>
+                                <span class="topic-complete-check"
+                                      data-sidebar-check
+                                      th:hidden="${completedTopicSlugs == null or !completedTopicSlugs.contains(topicItem.slug())}"
+                                      th:title="#{progress.completed}"
+                                      th:aria-label="#{progress.completed}">&#10003;</span>
+                            </a>
                         </li>
                     </ul>
                 </div>

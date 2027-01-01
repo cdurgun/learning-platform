@@ -4,14 +4,17 @@ import com.cdurgun.learning.domain.Language;
 import com.cdurgun.learning.domain.User;
 import com.cdurgun.learning.repository.UserRepository;
 import com.cdurgun.learning.service.QuizNavigationService;
+import com.cdurgun.learning.service.UserTopicProgressService;
 import com.cdurgun.learning.web.nav.QuizNav;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -47,16 +50,19 @@ public class GlobalModelAttributes {
     private final String baseUrl;
     private final UserRepository userRepository;
     private final QuizNavigationService quizNavigationService;
+    private final UserTopicProgressService userTopicProgressService;
     private final boolean consentEnabled;
     private final String ga4MeasurementId;
 
     public GlobalModelAttributes(@Value("${app.base-url}") String baseUrl, UserRepository userRepository,
                                   QuizNavigationService quizNavigationService,
+                                  UserTopicProgressService userTopicProgressService,
                                   @Value("${app.analytics.consent-enabled:false}") boolean consentEnabled,
                                   @Value("${app.analytics.ga4-measurement-id:}") String ga4MeasurementId) {
         this.baseUrl = baseUrl;
         this.userRepository = userRepository;
         this.quizNavigationService = quizNavigationService;
+        this.userTopicProgressService = userTopicProgressService;
         this.consentEnabled = consentEnabled;
         this.ga4MeasurementId = normalizeGa4MeasurementId(ga4MeasurementId);
     }
@@ -144,14 +150,32 @@ public class GlobalModelAttributes {
      */
     @ModelAttribute("currentUserDisplayName")
     public String currentUserDisplayName(Authentication authentication) {
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || "anonymousUser".equals(authentication.getPrincipal())) {
+        if (!isAuthenticatedUser(authentication)) {
             return null;
         }
         return userRepository.findByEmail(authentication.getName())
                 .map(User::getDisplayName)
                 .orElse(authentication.getName());
+    }
+
+    /**
+     * Giriş yapmış kullanıcının tamamladığı derslerin slug kümesi. Anonim ziyaretçide
+     * veritabanına hiç gidilmez ({@code Set.of()}); girişli kullanıcıda sayfa başına tek
+     * bir hafif sorgu çalışır ve sidebar, anasayfa, kurs ve ders şablonları bu kümeyi paylaşır.
+     */
+    @ModelAttribute("completedTopicSlugs")
+    public Set<String> completedTopicSlugs(Authentication authentication) {
+        if (!isAuthenticatedUser(authentication) || userTopicProgressService == null) {
+            return Set.of();
+        }
+        return userTopicProgressService.findCompletedTopicSlugs(authentication.getName());
+    }
+
+    private static boolean isAuthenticatedUser(Authentication authentication) {
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)
+                && !"anonymousUser".equals(authentication.getPrincipal());
     }
 
     /**
