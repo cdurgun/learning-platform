@@ -10,7 +10,7 @@ class GlobalModelAttributesGa4Test {
     @Test
     void returnsNullWhenConsentIsDisabledEvenWithValidMeasurementId() {
         GlobalModelAttributes attrs = new GlobalModelAttributes(
-                "https://www.learnforgex.com", null, null, false, "G-ABC123XYZ");
+                "https://www.learnforgex.com", null, null, null, false, "G-ABC123XYZ");
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/en/topics/enum");
 
         assertThat(attrs.ga4MeasurementId(request)).isNull();
@@ -30,7 +30,7 @@ class GlobalModelAttributesGa4Test {
     @Test
     void excludesAdminPathsButAllowsPublicPaths() {
         GlobalModelAttributes attrs = new GlobalModelAttributes(
-                "https://www.learnforgex.com", null, null, true, "G-ABC123XYZ");
+                "https://www.learnforgex.com", null, null, null, true, "G-ABC123XYZ");
 
         assertThat(attrs.ga4MeasurementId(new MockHttpServletRequest("GET", "/en/admin"))).isNull();
         assertThat(attrs.ga4MeasurementId(new MockHttpServletRequest("GET", "/tr/admin/questions"))).isNull();

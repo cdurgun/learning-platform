@@ -916,6 +916,67 @@ footer .social-instagram:focus-visible {
     overflow: hidden;
 }
 
+/* Kullanıcı ders ilerleme göstergeleri (topic.html, layout.html, course.html, index.html). */
+.topic-progress-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.topic-progress-icon {
+    font-weight: 700;
+    line-height: 1;
+}
+
+.topic-progress-box {
+    background-color: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.topic-progress-box.is-completed {
+    background-color: var(--bs-success-bg-subtle);
+    border-color: var(--bs-success-border-subtle);
+}
+
+.topic-progress-anon {
+    background-color: var(--bs-tertiary-bg);
+    border: 1px dashed var(--bs-border-color);
+}
+
+.topic-complete-check {
+    color: var(--bs-success);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.topic-card-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--bs-success-text-emphasis);
+    background-color: var(--bs-success-bg-subtle);
+    border: 1px solid var(--bs-success-border-subtle);
+}
+
+.course-progress-summary {
+    max-width: 28rem;
+}
+
+.course-progress-bar {
+    height: 0.45rem;
+    border-radius: 999px;
+    background-color: var(--bs-secondary-bg);
+}
+
 @media (max-width: 767.98px) {
     .code-copy-btn {
         top: 0.5rem;
