@@ -193,13 +193,18 @@ ve sitemap göndermektir. Ücretsizdir.
 - [ ] 1–2 hafta sonra **Sayfalar (Pages)** raporunu kontrol et: indexlenen sayfa
   sayısı, "Tarandı – şu anda dizine eklenmedi" ve "Yönlendirmeli sayfa" uyarıları.
 - [ ] **Geliştirmeler** altında yapılandırılmış veri (JSON-LD) hatalarına bak.
-- [ ] **Bing Webmaster Tools**'a kayıt ol; Search Console'dan içe aktarma seçeneği
-  var, birkaç dakikalık iş.
-- [ ] **Google Analytics 4** mülkü oluştur ve ölçüm kodunu `fragments/layout.html`'e
-  ekle. Çerez onayı gelene kadar (Aşama 3) kod yalnızca onay sonrası çalışacak
-  şekilde bağlanmalı. GA4 eklendiğinde analitik çerezlerinin listesi ve Gizlilik
-  Politikası'nın "Analitik" bölümü aynı işte güncellenir (Gizlilik Politikası Aşama 2'den
-  buraya taşındı).
+- [x] **Bing Webmaster Tools + IndexNow** (doğrulandı ve canlıda, 2027-01-02): mülk
+  `learnforgex.com` olarak kayıtlı; Bing IndexNow doğrulama anahtar dosyası kök statik dizine
+  eklendi (`PR #7`, `d388926`) ve `scripts/submit_indexnow.py` ile canlı `sitemap.xml`'deki
+  359 URL'nin tamamı `api.indexnow.org` üzerinden bildirildi (`HTTP 200`).
+- [x] **Google Analytics 4 + Strict Consent Mode v2** (2026-12-30 kod / 2027-01-02 canlı):
+  `fragments/layout.html` ve `static/js/consent.js` üzerinden, ham HTML'e hiçbir GA script'i
+  gömülmeden yalnızca ziyaretçi çerez banner'ında açıkça onay verdiğinde dinamik yüklenecek
+  şekilde bağlandı (`ad_storage`/`ad_user_data`/`ad_personalization: 'denied'`, admin rotaları
+  hariç). Gizlilik Politikası (EN/TR, 2 Ocak 2027, `PR #6` `3e04c57`) analitik çerezlerini
+  (`_ga`, `_ga_*`), onay mekanizmasını ve footer'daki "Çerez ayarları" / "Cookie settings"
+  geri alma yolunu anlatacak şekilde güncellendikten sonra Railway production'da
+  `ANALYTICS_CONSENT_ENABLED=true` ve `GA4_MEASUREMENT_ID` etkinleştirildi (`86826e0a`).
 
 ## 5. Aşama 2 — Login Duvarı ve Indexlenebilirlik (KARAR VERİLDİ)
 
@@ -244,10 +249,12 @@ Hepsi projenin `/{lang:en|tr}/...` desenine uymalı, footer'dan linklenmeli ve
 sitemap'e eklenmeli.
 
 - [x] **Gizlilik Politikası** (`/{lang}/privacy`) — sitenin BUGÜNKÜ durumunu anlatıyor
-  (hesap verisi, zorunlu oturum çerezi, barındırma, jsDelivr CDN). Aşama 2'den (2026-10-14)
-  beri AdSense açıklamaları EN/TR politikalarda yer alıyor; metin, GA4'ün eklenmediğini ve
-  AdSense reklam kodunun henüz sitede olmadığını açıkça söylüyor. CMP / onay mesajı, rızayı
-  geri alma yolu ve üçüncü taraf sağlayıcı listesi hâlâ açık (aşağıdaki maddeler).
+  (hesap verisi, ders ilerlemesi, YouTube gizlilik artırılmış ders gömmeleri, zorunlu oturum
+  çerezi, `localStorage` tercihleri, strict opt-in GA4 + footer'dan rıza geri alma, barındırma,
+  jsDelivr CDN). Aşama 2'den (2026-10-14) beri AdSense açıklamaları EN/TR politikalarda yer
+  alıyor; 2 Ocak 2027 güncellemesiyle (`3e04c57`) GA4, YouTube gömmeleri ve ders ilerlemesi
+  eklendi, AdSense reklam kodunun ise henüz sitede olmadığı açıkça korunuyor. AdSense için
+  sertifikalı CMP / onay mesajı ve reklam sağlayıcı listesi hâlâ açık (aşağıdaki maddeler).
 - [x] **Gizlilik Politikası, Aşama 1: teknik/içerik güncellemesi** (2026-10-08, EN/TR).
   Metin sitenin gerçekten kullandığı hizmetlerle eşitlendi: siteyi kimin işlettiği
   (Cemalettin Durgun), Cloudflare (tüm trafik, olası güvenlik çerezleri), Railway ve
@@ -339,10 +346,12 @@ yalnızca o dosyayı düzenlemek yeterli.
   **Önkoşul (AdSense kodundan ÖNCE):** sertifikalı CMP / "Privacy & messaging" onay mesajı
   etkinleştirilip AEA, BK ve İsviçre için çalıştığı doğrulanmadan AdSense kodu (doğrulama
   kodu dahil) siteye eklenmemeli. Gizlilik Politikası bunu ziyaretçiye taahhüt ediyor.
-  Bu madde kapanmadan AdSense hazırlığı tamamlanmış sayılmaz. Şu an CMP yok; projedeki kendi
-  onay altyapısı kapalı (`app.analytics.consent-enabled=false`) ve sertifikalı bir CMP değil.
-- [ ] GA4 kodu Consent Mode ile bağlanmalı (onay verilmeden analitik çerezi
-  yazılmamalı).
+  Bu madde kapanmadan AdSense hazırlığı tamamlanmış sayılmaz. Şu an AdSense için sertifikalı
+  CMP yok; projedeki kendi onay banner'ı yalnızca GA4 analitik onayı için canlıda açıktır
+  (`ANALYTICS_CONSENT_ENABLED=true`) ve Google sertifikalı bir reklam CMP'si değildir.
+- [x] **GA4 kodu Strict Consent Mode v2 ile bağlandı ve canlıda açıldı** (2026-12-30 `8866192`,
+  2027-01-02 `86826e0a`): onay verilmeden `gtag.js` hiç yüklenmez ve analitik çerezi yazılmaz;
+  footer'daki "Çerez ayarları" / "Cookie settings" ile rıza her an geri alınabilir.
 
 ### Cloudflare RUM
 
@@ -491,9 +500,10 @@ yalnızca o dosyayı düzenlemek yeterli.
     `validation-exception-handling` (uzun ama içerdikleri annotation adları aranan terimler)
     ile `what-is-an-ai-agent` (sorunsuz). Hâlâ açık: 251–300 karakter arasında olup başka
     kusuru olmayan ~36 kayıt; Search Console verisi biriktikçe gösterim alanlardan başlanacak.
-- [ ] **İç linkleme:** dersler birbirine zaten isimle atıf yapıyor; bu atıfları
-  gerçek linke çevirmek hem kullanıcıya hem Google'a yardımcı olur. Topic sonuna
-  "önceki / sonraki ders" linkleri.
+- [ ] **İç linkleme:** ders sonuna aynı kategorideki diğer yayındaki dersleri ve kategori
+  sayfası bağlantısını gösteren **"İlgili Dersler"** bölümü eklendi (2026-12-31, `ee8f688`;
+  sıfır ek DB sorgusu). Ders metinleri içinde birbirine isimle yapılan atıfları gerçek
+  linke çevirmek hâlâ açık.
 - [x] **Kurs açılış sayfaları** (2026-10-06): `/{lang}/courses/{slug}`, yedi kurs × iki
   dil. Kursa özel başlık ve açıklama, kategorilere göre ders kartları, canonical, hreflang
   ve `Course` yapılandırılmış verisi; sitemap'te (343 → 357 URL). Anasayfa ve yan menüdeki
@@ -665,16 +675,17 @@ verilmesi gerekir.
 1. Aşama 0 — teknik düzeltmeler, kod renklendirme ve ders adreslerindeki `<lastmod>` dahil
    (yapıldı ve canlıda; açık madde yok).
 2. Aşama 2 — login duvarı kararı (yapıldı ve canlıda).
-3. Aşama 1 — Search Console doğrulaması ve sitemap gönderimi (yapıldı); açık kalanlar:
-   indexlenmenin izlenmesi, Bing Webmaster Tools, GA4. **← sıradaki adım**
-4. Aşama 3 — yasal sayfalar, Hakkında, footer, kayıt onayı, Cloudflare RUM'un kapatılması
-   ve çerez onayı altyapısı (yapıldı; çerez onayı kapalı duruyor), Gizlilik Politikası
-   Aşama 2 (yapıldı). Açık: çerez onayının GA4 ile birlikte açılması, sertifikalı CMP /
-   onay mesajı (AdSense kodundan önce; önkoşul), rızayı geri alma yolu, üçüncü taraf
-   sağlayıcı listesi, reklam kodu eklendiği gün politika güncellemesi, Koşullar'da reklam
-   atfı kararı, hukuki inceleme.
-5. Aşama 4 — başlıklar, kurs sayfaları ve breadcrumb (yapıldı); açıklamalar ve iç
-   linkleme açık; trafiği izle.
+3. Aşama 1 — Search Console doğrulaması, sitemap gönderimi, Bing Webmaster Tools + IndexNow
+   ve GA4 (yapıldı ve canlıda); açık kalan: indexlenmenin düzenli izlenmesi.
+4. Aşama 3 — yasal sayfalar, Hakkında, footer, kayıt onayı, Cloudflare RUM'un kapatılması,
+   Gizlilik Politikası (2 Ocak 2027 güncellemesi) ve çerez onayının GA4 ile birlikte canlıda
+   açılması (yapıldı). Açık: AdSense için sertifikalı CMP / onay mesajı (AdSense kodundan önce;
+   önkoşul) ve onun geri alma yolu, üçüncü taraf reklam sağlayıcı listesi, reklam kodu
+   eklendiği gün politika güncellemesi, Koşullar'da reklam atfı kararı, hukuki inceleme.
+5. Aşama 4 — başlıklar, kurs sayfaları, breadcrumb, YouTube ders videoları + `VideoObject`
+   JSON-LD (22 ders, 33 video), aynı kategori "İlgili Dersler" iç linklemesi, GFM tabloları,
+   istemci tarafı ders arama ve ders ilerleme takibi (yapıldı); kalan metin-içi linkleme ve
+   açıklamalar açık; trafiği izle. **← sıradaki adım**
 6. Aşama 5 — AdSense başvurusu, onay sonrası reklam yerleşimi ve `ads.txt`.
 7. Aşama 6 — ölçüm, gerekirse alternatif gelir.
 
@@ -772,3 +783,11 @@ verilmesi gerekir.
 - **2026-10-15** — Menüdeki N+1 sorgu sorunu doğrulandı ve giderildi (`ece1903`, bkz. Aşama 4,
   "Core Web Vitals"): menülü sayfalarda istek başına SQL 212 → 2. Canlıda menülü sayfaların
   kontrol sayfalarına göre fazladan TTFB'si ~0,5 sn'den ~0,1–0,14 sn'ye indi; `deploy-check` 33/33.
+- **2026-12-30..2027-01-02** — Platform ve SEO/ölçüm geliştirmeleri canlıya alındı (Faz 200–205):
+  strict GA4 + Consent Mode v2 (`8866192`), çoklu YouTube ders oynatıcısı + `VideoObject`
+  JSON-LD ve 22 derse 33 YouTube videosu (`V1167`–`V1168`, `816732f`), istemci tarafı `Ctrl+K`
+  arama + kod kopyalama + karanlık tema (`8866192`), GFM tabloları + aynı kategori "İlgili
+  Dersler" bölümü (`ee8f688`), girişli kullanıcı ders ilerleme takibi (`V1169`, `4643f14`),
+  2 Ocak 2027 Gizlilik Politikası güncellemesi + Railway'de çerez onayı ve GA4'ün açılması
+  (`3e04c57`, `86826e0a`), Bing IndexNow doğrulama dosyası + `scripts/submit_indexnow.py` ile
+  359 sitemap URL'sinin bildirimi (`d388926`, `HTTP 200`).
