@@ -435,6 +435,43 @@ Spring Boot 4.1, Java 21, Thymeleaf + Bootstrap 5, PostgreSQL + Flyway, CommonMa
   başlıkları konunun kavramsal KAPSAMINI tanımlar, kelime-eşleşme şartı DEĞİLDİR: içerik
   uyumu prompt'un gerçek ders metnine topraklanmasıyla sağlanır, `Validate Output`
   yalnızca YAPISAL doğrulama yapar.
+- **YouTube ders videoları (`TopicVideo`, `core/V1167`–`V1168`):** bir derse bağlı tekli
+  ya da çok bölümlü videolar `topic_video` tablosundadır (`position` sıralı; `language IS
+  NULL` ortak videodur ve dersin yayında olan tüm dillerinde görünür, doluysa yalnızca o
+  dilde; `audio_language` videonun konuşma dilidir ve `VideoObject.inLanguage` ile sayfa
+  dili farklıysa altyazı rozetini + oynatıcıda `hl`/`cc_load_policy=1`/`cc_lang_pref`
+  parametrelerini belirler). Sayfa yüklenirken hiçbir YouTube iframe/script'i eklenmez
+  (yalnızca `i.ytimg.com` kapak görseli, `16:9` sıfır CLS); tıklanınca
+  `static/js/youtube-embed.js` `www.youtube-nocookie.com` oynatıcısını yükler ve
+  `topic.html` tüm videoları `VideoObject` JSON-LD olarak yayınlar. Derse görünür video
+  eklemek/değiştirmek ilgili dillerin `topic_translation.updated_at`'ini de ilerletir.
+- **Girişli kullanıcı ders ilerlemesi (`UserTopicProgress`, `core/V1169`):** tamamlama
+  kaydı dil-bağımsız `Topic` seviyesindedir (`user_topic_progress(user_id, topic_id)`, her
+  iki FK `ON DELETE CASCADE`). `GlobalModelAttributes#completedTopicSlugs` anonim
+  ziyaretçide veritabanına HİÇ gitmez (`Set.of()`); girişli kullanıcıda sayfa başına tek
+  String-projection sorgusu çalışır ve sidebar (`✓`), kart rozetleri ile kurs ilerleme
+  çubukları (`CourseNav`: mevcut dilde yayında olan derslere göre hesaplanır, kısmi
+  ilerlemede `%1..%99`'a kırpılır) aynı kümeyi paylaşır.
+  `POST /{lang:en|tr}/topics/{slug}/progress` (`TopicProgressController`) `.authenticated()`
+  + CSRF korumalıdır (`Accept: application/json` → `200` JSON / oturumsuzda `401`; normal
+  form POST → `303 See Other` / oturumsuzda `302` login); anonim ziyaretçiye yalnızca ders
+  sonunda tek satırlık `data-nosnippet` giriş çağrısı gösterilir.
+- **Çerez onayı ve GA4 (`GlobalModelAttributes`, `static/js/consent.js`):** varsayılan
+  kapalıdır (`ANALYTICS_CONSENT_ENABLED=false`, `GA4_MEASUREMENT_ID` yalnızca env'den
+  okunur, repoya ASLA yazılmaz). Açıkken de ham HTML'e hiçbir `googletagmanager`/`gtag`
+  script'i gömülmez (`Ga4AnalyticsTest` korur) ve `/{lang}/admin/**` sayfalarında
+  `data-ga4-id` üretilmez; script yalnızca ziyaretçi banner'da açıkça onay verdiğinde
+  (`localStorage` `lfx-consent`) tarayıcıda dinamik yüklenir ve reklam izin sinyalleri
+  (`ad_storage`, `ad_user_data`, `ad_personalization`) `denied` kalır.
+- **İstemci tarafı arama, karanlık tema ve aynı kategori içi linkleme:**
+  `GET /{lang:en|tr}/api/search-index` (`SearchController`, `X-Robots-Tag: noindex`, 5 dk
+  önbellek) `NavigationService` ile aynı tek sorguluk `findPublishedNavigationRows`
+  projection'ını kullanır; sayfa yüklenirken çağrılmaz, arama modalı (`Ctrl+K` / `⌘K`,
+  `static/js/search.js`) ilk açıldığında tek sefer çekilip bellekte filtrelenir (tuş başına
+  DB sorgusu yok). Karanlık tema (`static/js/theme.js`, `<head>`'deki FOUC-önleyici
+  `themeInit`) varsayılan aydınlıktır, yalnızca kullanıcı seçtiğinde `localStorage`
+  `lfx_theme='dark'` ile tutulur. Ders sayfası sonundaki "İlgili Dersler" bölümü mevcut
+  `CourseNav` ağacından türetilir, ek DB sorgusu çalıştırmaz.
 
 ## Token ve Bağlam Verimliliği (Faz 75'ten itibaren, kullanıcı+ChatGPT kararı)
 
@@ -615,13 +652,14 @@ Aşağıdaki liste yönlendirme içindir, tam sınıf listesi değildir; ayrınt
 ```
 src/main/java/com/cdurgun/learning/
     domain/          JPA entity'leri ve enum'lar: Course > Category > Topic > TopicTranslation,
-                     CodeExample; soru havuzu (Question, QuestionOption, QuestionType/Status/Source),
-                     Quiz + QuizQuestion (Quiz<->Question join/sıra entity'si), QuizDefinition
-                     (Quiz Area kapsam tanımı); User, Role, UserIdentity (kimlik doğrulama/Google);
-                     AiUsageLog (AI Tutor); converter/ (Language <-> DB tr/en kodu)
+                     TopicVideo, CodeExample; soru havuzu (Question, QuestionOption,
+                     QuestionType/Status/Source), Quiz + QuizQuestion (Quiz<->Question join/sıra
+                     entity'si), QuizDefinition (Quiz Area kapsam tanımı); User, Role, UserIdentity
+                     (kimlik doğrulama/Google), UserTopicProgress (ders ilerlemesi); AiUsageLog
+                     (AI Tutor); converter/ (Language <-> DB tr/en kodu)
     repository/      Spring Data JPA repository'leri
     service/         İçerik ve render: ContentResolver, CodeExampleResolver, MarkdownService,
-                     NavigationService, PdfExportService. Quiz: QuizService (sabit quiz),
+                     NavigationService, PdfExportService, UserTopicProgressService. Quiz: QuizService (sabit quiz),
                      PracticeService (soru havuzu), QuestionScorer (paylaşılan puanlama),
                      QuizDefinitionService + QuizNavigationService (Quiz Area).
                      Soru hattı: QuestionIngestService, QuestionReviewService (listeleme +
@@ -629,15 +667,15 @@ src/main/java/com/cdurgun/learning/
                      (n8n için salt-okunur okuma, hiçbir Question YAZMAZ).
                      Kimlik: CustomUserDetailsService, UserRegistrationService,
                      GoogleAccountService, GoogleOidcUserService. ai/ = AI Tutor
-    controller/      HomeController, CourseController, TopicController, PageController,
-                     SitemapController, PracticeController, QuizAreaController, AuthController,
-                     GoogleSignInController, AiTutor*Controller; soru hattı:
-                     QuestionIngestController, QuestionAutoPublishController,
+    controller/      HomeController, CourseController, TopicController, TopicProgressController,
+                     SearchController, PageController, SitemapController, PracticeController,
+                     QuizAreaController, AuthController, GoogleSignInController, AiTutor*Controller;
+                     soru hattı: QuestionIngestController, QuestionAutoPublishController,
                      QuestionReviewController (ADMIN-only), GenerationToolingController
     config/          SecurityConfig, CourseAccessPolicy, GoogleSignInConfig, WebConfig,
                      LangParamLocaleResolver, LangPath, QuizIngestApiKeyInterceptor
                      (`/api/internal/**` için X-Api-Key), AiTutor* yapılandırması
-    web/             DTO'lar, alan başına alt paket: nav/ (CourseNav, QuizNav), quiz/, ingest/,
+    web/             DTO'lar, alan başına alt paket: nav/ (CourseNav, QuizNav), progress/, quiz/, ingest/,
                      publish/, internal/, review/ (QuestionReviewView -- `correct` alanını
                      BİLİNÇLİ OLARAK gizlemez, ADMIN görünümü), auth/, ai/
 
@@ -651,7 +689,7 @@ src/main/resources/
     templates/                    Thymeleaf şablonları; auth/ (login/register), admin/
                                    (question-review.html -- CSRF'li POST formları), fragments/, error/
     static/                       css/ (custom.css), js/, img/ (LearnForgeX marka varlıkları,
-                                   favicon'lar, og-image), robots.txt
+                                   favicon'lar, og-image), robots.txt, IndexNow anahtar dosyası
     messages*.properties          Arayüz metni çevirileri
     application*.yml              Yapılandırma (dev/prod/test profilleri)
 
@@ -663,6 +701,8 @@ scripts/
                                    `EXPORT_SOURCE_DB_*` ile verilen sunucudan SELECT eder
                                    (bkz. Mimari, "Promotion")
     export-approved-questions.sh  Yukarıdakinin ince CLI sarmalayıcısı
+    submit_indexnow.py            Canlı sitemap.xml ya da seçili --slug URL'lerini IndexNow API'sine bildirir
+    check_claude_md.py            CLAUDE.md boyut/tarihçe bütçe raporu (+ test_check_claude_md.py)
 
 n8n/
     README.md                     Workflow'ların kapsamı, env değişkenleri, n8n CLI kullanımı
