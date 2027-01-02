@@ -1,4 +1,4 @@
-*Last updated: 22 October 2026*
+*Last updated: 2 January 2027*
 
 This policy explains what information is collected when you use www.learnforgex.com ("the site"), what it is used for, and what choices you have.
 
@@ -8,13 +8,17 @@ LearnForgeX is an independent learning platform operated by Cemalettin Durgun. F
 
 ## Information collected and what it is used for
 
-**Account information.** Reading lessons does not require an account. If you choose to register, the email address and display name you provide are stored; your password is kept only in hashed form, and the password itself is never stored. The account type (standard user) and the times the account was created and last updated are also recorded. This information is used to create your account, let you sign in, and give you access to the sections that require signing in (quizzes and practice).
+**Account information.** Reading lessons does not require an account. If you choose to register, the email address and display name you provide are stored; your password is kept only in hashed form, and the password itself is never stored. The account type (standard user) and the times the account was created and last updated are also recorded. This information is used to create your account, let you sign in, and give you access to the features that require signing in (quizzes, practice and saving lesson progress).
 
 **Signing in with Google.** You can also create an account or sign in with your Google account. In that case the site asks Google only for your basic identity: the email address of your Google account, whether Google has verified that address, your name, and the permanent identifier of your Google account. That identifier and the time your Google account was connected are stored with your account. If a new account is created this way, the email address and your name (as your display name) are stored as its account information, and no password is set or stored for it. Your profile picture is not stored, and the site requests no access to your Gmail, contacts, files or any other Google data. If an account with the same email address already exists, the two are connected only after you enter that account's password. The access information Google issues at sign-in is used only to complete the sign-in and is not kept after you sign out.
 
 When you register, either with the registration form or with Google, you confirm that you accept the Terms of Use and have read this policy; the time the account was created is also the time of that confirmation.
 
+**Lesson progress.** If you mark a lesson as completed while signed in, the lesson and the time it was completed are saved with your account. This information is used to show your progress on lesson pages, in the sidebar and on course progress bars. Unmarking a lesson deletes that record immediately; if your account is deleted, all of your progress records are deleted with it.
+
 **Quiz answers.** When you submit a quiz, your answers are sent to the server so they can be scored. The result is returned to your browser; your answers and your result are not saved to your account and are not stored permanently.
+
+**Embedded lesson videos (YouTube).** On lesson pages that include a video, the preview thumbnail image is loaded from YouTube's image server (`i.ytimg.com`); no YouTube video player is loaded automatically when the page opens. If you click the play button, your browser loads YouTube's privacy-enhanced player (`www.youtube-nocookie.com`) and connects directly to Google/YouTube servers.
 
 **Technical data.** As on most websites, each request you make to the site involves technical data such as your IP address, browser type, the page requested and the time of the request. This data is processed by the site's server and by the network and hosting providers listed below, and is used to deliver the site to you, keep it secure and diagnose problems.
 
@@ -22,26 +26,35 @@ When you register, either with the registration form or with Google, you confirm
 
 The site does not sell your account information (your email address and display name). Data processed by advertising technologies is described separately under "Advertising" below.
 
-## Cookies
+## Cookies and browser storage
 
-The site's own application currently uses a session cookie (`JSESSIONID`) when a session is needed, for example when you open the sign-in or registration page or sign in; it keeps you signed in and protects forms against forged requests. Cloudflare, the site's network and security provider, may set its own essential security cookies when it needs to tell automated traffic apart or run a security check.
+The site's own application uses a session cookie (`JSESSIONID`) when a session is needed, for example when you open the sign-in or registration page or sign in; it keeps you signed in and protects forms against forged requests. Cloudflare, the site's network and security provider, may set its own essential security cookies when it needs to tell automated traffic apart or run a security check.
 
-As of this update, the site does not use analytics or advertising cookies. If Google's advertising code is added to the site, advertising cookies may be used on pages that include it, even when no ad is visible on the page. Such cookies would be set by Google and its advertising partners, not by the site itself; see "Advertising" below.
+The site may also store two preferences directly in your browser's local storage (`localStorage`); these entries are not cookies and are not sent to the site's server with requests:
+
+- `lfx_theme`: Stored only when you switch to dark mode so your visual preference is remembered; removed when you switch back to light mode.
+- `lfx-consent`: Stores your analytics cookie choice from the consent banner (your choice, the consent version and the date).
+
+Analytics cookies (`_ga` and `_ga_*`) are set by Google Analytics only if you accept analytics cookies in the cookie consent banner; if you reject them or make no choice, the analytics script is not loaded and no analytics cookies are set. Details, including how to withdraw your consent, are given under "Analytics" below.
+
+As of this update, the site does not use advertising cookies. If Google's advertising code is added to the site, advertising cookies may be used on pages that include it, even when no ad is visible on the page. Such cookies would be set by Google and its advertising partners, not by the site itself; see "Advertising" below.
 
 ## Third-party services
 
 - **Cloudflare (network and security).** All requests to the site first pass through Cloudflare's network. In doing so Cloudflare processes your IP address and browser information; it protects the site against attacks, provides its domain name (DNS) service, and may receive connection error reports from your browser.
-- **Railway (hosting).** The site's application and database run on Railway's infrastructure. Account information is stored there.
+- **Railway (hosting).** The site's application and database run on Railway's infrastructure. Account information and saved lesson progress are stored there.
 - **jsDelivr (content delivery network).** Styling and code-highlighting libraries are loaded from the jsDelivr CDN. Your browser connects to it directly, so it receives your IP address and browser information.
 - **Google (sign-in).** If you choose "Continue with Google", you sign in on Google's own page and Google shares the information described under "Signing in with Google" above with the site. Google's own [privacy policy](https://policies.google.com/privacy) applies to your Google account.
+- **Google / YouTube (lesson videos).** On lesson pages that have a video, the preview thumbnail is fetched from `i.ytimg.com`; when you click play, the video player is loaded from `www.youtube-nocookie.com`. Because your browser connects to these servers directly, Google receives your IP address and browser information, and starting playback may allow YouTube to use its own cookies or browser storage. Google's [privacy policy](https://policies.google.com/privacy) applies.
+- **Google (analytics).** Only if you give consent in the cookie banner does Google Analytics 4 run on the site, sending visited pages, general usage information and technical data (including IP address and browser information) to Google. See "Analytics" below.
 - **Google (email).** The site's contact address is a Gmail account; messages you send to it are stored in Google's email service.
 - **Google (advertising).** If ads are shown on the site, they are served by Google AdSense. As of this update, Google's advertising code has not been added to the site. See "Advertising" below.
 
 ## Processing of data outside Türkiye
 
-The site's application and database run on Railway's infrastructure in the United States. When you use the site, your technical data, and your account information if you have registered, are therefore processed and stored outside Türkiye, on servers in the United States.
+The site's application and database run on Railway's infrastructure in the United States. When you use the site, your technical data, and your account information and lesson progress if you have registered, are therefore processed and stored outside Türkiye, on servers in the United States.
 
-Cloudflare and jsDelivr operate globally distributed networks; your request is usually handled at a location near you, which may be outside Türkiye. Messages you send to the Gmail address are stored on Google's global infrastructure. If Google's advertising code is added to the site, Google and its advertising partners will process the related data on their own global infrastructure.
+Cloudflare and jsDelivr operate globally distributed networks; your request is usually handled at a location near you, which may be outside Türkiye. Messages you send to the Gmail address, connections to YouTube servers for lesson videos, and Google Analytics data (if you give consent) are processed and stored on Google's global infrastructure. If Google's advertising code is added to the site, Google and its advertising partners will process the related data on their own global infrastructure.
 
 ## Advertising
 
@@ -61,11 +74,17 @@ Google's own documentation gives examples of the cookies its advertising product
 
 ## Analytics
 
-The site does not use an analytics service. If one is introduced, this policy will be updated first, and where the law requires it you will be asked for your consent.
+The site uses Google Analytics 4 to understand in aggregate which lessons are read and how the site is used.
+
+Analytics measurement depends entirely on your consent. Unless you choose **"Accept"** in the cookie consent banner, or turn on **"Analytics"** under **"Settings"** and save your choice, the Google Analytics script is never loaded in your browser, no requests are sent to Google Analytics, and no analytics cookies are created. If you choose **"Reject"** or make no choice, analytics remains off.
+
+When you give consent, your browser loads the analytics script from Google's servers, and Google Analytics uses first-party cookies (`_ga` and `_ga_*`) to measure visited pages and general usage statistics. Even when analytics is enabled, advertising storage and ad personalization consent signals sent to Google remain turned off. For more information on the cookies Google uses and how Google processes data, see [the types of cookies Google uses](https://policies.google.com/technologies/cookies) and [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites).
+
+**Changing or withdrawing your choice.** You can change your preference or withdraw your consent at any time by clicking **"Cookie settings"** in the footer at the bottom of every page. When you withdraw consent, Google Analytics is disabled from that point on. You can also delete any existing `_ga` cookies from your browser settings.
 
 ## Retention
 
-Account information is kept until you ask for your account to be deleted. Technical logs are kept for a limited period by Cloudflare and Railway, according to their own retention periods. Email correspondence is kept for as long as it is needed after your request has been resolved. If Google's advertising code is added, data collected by Google and its advertising partners will be kept by them according to their own retention periods.
+Account information is kept until you ask for your account to be deleted. Lesson progress records are kept until you unmark the lesson or your account is deleted. Technical logs are kept for a limited period by Cloudflare and Railway, according to their own retention periods. Email correspondence is kept for as long as it is needed after your request has been resolved. If you consent to analytics cookies, Google Analytics data is kept for a limited period according to Google Analytics' retention settings. If Google's advertising code is added, data collected by Google and its advertising partners will be kept by them according to their own retention periods.
 
 ## Your rights
 
