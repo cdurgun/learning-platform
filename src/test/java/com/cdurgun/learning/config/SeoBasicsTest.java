@@ -49,6 +49,10 @@ class SeoBasicsTest {
         mockMvc.perform(get("/robots.txt"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", not(containsString("max-age=31536000"))));
+        mockMvc.perform(get("/c3c4eb8c55db43228554adc71526a437.txt"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("c3c4eb8c55db43228554adc71526a437"))
+                .andExpect(header().string("Cache-Control", not(containsString("max-age=31536000"))));
     }
 
     @Test
